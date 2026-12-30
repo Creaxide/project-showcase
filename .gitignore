@@ -10,8 +10,8 @@ dist/
 .env
 !.env.example
 
-# Vercel local link
-.vercel/
+# local GitHub Pages deploy staging
+.pages-deploy/
 
 # misc
 .DS_Store

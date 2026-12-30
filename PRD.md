@@ -4,7 +4,7 @@ Status: Approved for build (Hybrid v1.1 spec)
 
 > **Amendment (2026-12-19, owner decision — Hybrid spec):** Final hybrid decisions locked:
 > - Stack switched to **HTML + CSS + JavaScript (static) + Supabase (Auth, Postgres, Storage) + GitHub Pages** (replaces Next.js + TypeScript + Tailwind).
-> - **Hosting change (2026-12-30, owner decision):** GitHub Pages via GitHub Actions at `https://creaxide.github.io/project-showcase/` replaces Vercel. SPA deep links use a `404.html` fallback; assets build with base path `/project-showcase/`.
+> - **Hosting change (2026-12-30, owner decision):** GitHub Pages at `https://creaxide.github.io/project-showcase/` replaces Vercel. Static build di-publish ke branch `gh-pages`; SPA deep links use a `404.html` fallback; assets build with base path `/project-showcase/`.
 > - **Media expanded:** YouTube link → direct MP4/WebM upload (≤100 MB) → **Google Drive link** for video/image (priority order).
 > - **Audit log added:** `moderation_logs` records review actions.
 > - **Usability extras added:** short profile form (Nama Lengkap, NIM) on first login; live card preview before submit.
@@ -208,7 +208,7 @@ Thumbnail, title, category badge, status badge, tech tags, author name.
 - **Frontend:** HTML, CSS, JavaScript (vanilla; no framework). Manual UI components (cards, badges, modals), light + dark mode toggle, fully responsive.
 - **Backend:** Supabase — Postgres, Supabase Auth (email/password + Google OAuth), Storage for images/video.
 - **Data access:** Supabase JavaScript Client SDK in browser; security via RLS.
-- **Hosting:** GitHub Pages (GitHub Actions static deploy, base path `/project-showcase/`).
+- **Hosting:** GitHub Pages (static deploy dari branch `gh-pages`, base path `/project-showcase/`).
 
 ## 11. Seed content
 

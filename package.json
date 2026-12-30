@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:e2e": "node tests/e2e.mjs",
+    "deploy:pages": "bash scripts/deploy-pages.sh",
     "seed:build": "python3 scripts/build_seed.py"
   },
   "dependencies": {

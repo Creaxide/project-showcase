@@ -4,7 +4,7 @@ Katalog karya mahasiswa **Computer Science & Software Engineering, BINUS Univers
 
 Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcase CSSE — Modern.figcraft`), dengan mode terang/gelap dan layout responsif.
 
-**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy otomatis lewat GitHub Actions dari branch `main`). E2E live terhadap URL produksi lulus 59 assertion.
+**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 59 assertion.
 
 ## Fitur
 
@@ -22,7 +22,7 @@ Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcas
 
 - **Frontend:** HTML, CSS, JavaScript vanilla (ES modules) dibundel dengan Vite; font Red Hat Display/Text/Mono di-bundle lokal.
 - **Backend:** Supabase — Postgres + RLS, Auth (email/password + Google OAuth), Storage (`project-images`, `project-videos`).
-- **Hosting:** GitHub Pages (GitHub Actions static deploy; `404.html` SPA fallback; base path `/project-showcase/`).
+- **Hosting:** GitHub Pages (static deploy dari branch `gh-pages`; `404.html` SPA fallback; base path `/project-showcase/`).
 
 ## Akun demo
 
@@ -88,7 +88,7 @@ Project demo yang dipakai: `mzmgngaabsowswwvgbdr` (sudah termigrasi + ter-seed).
 
 Admin ditentukan oleh email JWT yang cocok dengan `private.app_settings` (`key = 'admin_email'`, default `admin@binus.ac.id`). Fungsi `public.is_admin()` dipakai oleh policy RLS `projects`, `moderation_logs`, dan storage, sehingga aplikasi static tidak memerlukan service-role key di browser.
 
-Untuk mengganti admin tanpa mengubah kode: perbarui `private.app_settings` dan repository variable `ADMIN_EMAIL` di GitHub bersamaan, lalu jalankan ulang workflow deploy.
+Untuk mengganti admin tanpa mengubah kode: perbarui `private.app_settings` dan `ADMIN_EMAIL` di environment build (`.env.local` atau shell) bersamaan, lalu jalankan `npm run deploy:pages`.
 
 ### Buckets
 
@@ -141,23 +141,30 @@ Test memakai `/usr/bin/chromium` secara default; override dengan `CHROME_PATH=/p
 
 ## Deploy ke GitHub Pages
 
-Production aktif: **https://creaxide.github.io/project-showcase/** — repository publik `Creaxide/project-showcase`, branch `main`, sumber Pages **GitHub Actions**.
+Production aktif: **https://creaxide.github.io/project-showcase/** — repository publik `Creaxide/project-showcase`, source code di branch `main`, hasil build di branch `gh-pages`, sumber Pages **Deploy from a branch → `gh-pages` / (root)**.
 
-Workflow: `.github/workflows/deploy-pages.yml` (otomatis saat push ke `main` atau `workflow_dispatch`):
+Deploy dijalankan dari mesin ini (butuh `.env.local` berisi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ADMIN_EMAIL`):
 
-1. `npm ci` → `npm run build` dengan env dari repository variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ADMIN_EMAIL`, dan `BASE_PATH=/project-showcase/`.
-2. `dist/index.html` disalin menjadi `dist/404.html` agar deep link SPA (`/projects/:id`, `/admin`, `/login`) tetap memuat aplikasi di GitHub Pages. Router membaca prefix `/project-showcase/` lalu mencocokkan rute aplikasi; aset dan tautan internal otomatis memakai base path (`src/lib/base.js`, `vite.config.js`).
-3. `actions/upload-pages-artifact` + `actions/deploy-pages` menerbitkan situs.
+```bash
+npm run deploy:pages
+```
+
+`scripts/deploy-pages.sh`:
+
+1. `npm run build` → Vite memakai `base: /project-showcase/` (default build; override `BASE_PATH=/` untuk root/custom domain).
+2. Menyalin `dist/index.html` menjadi `dist/404.html` agar deep link SPA (`/projects/:id`, `/admin`, `/login`) tetap memuat aplikasi di GitHub Pages, lalu menambah `.nojekyll`. Router membaca prefix `/project-showcase/` sebelum mencocokkan rute; aset dan tautan internal otomatis memakai base path (`src/lib/base.js`, `vite.config.js`, `src/lib/dom.js`).
+3. Mendorong isi `dist/` sebagai commit baru ke branch `gh-pages` (`git push --force origin gh-pages`). GitHub Pages membangun situs dari branch tersebut.
 
 Setup repository (sudah dilakukan untuk repo ini):
 
 ```bash
 gh repo create Creaxide/project-showcase --public
-gh variable set VITE_SUPABASE_URL --body "https://<ref>.supabase.co"
-gh variable set VITE_SUPABASE_ANON_KEY --body "<publishable-or-anon-key>"
-gh variable set ADMIN_EMAIL --body "admin@binus.ac.id"
-# Pages → Source: GitHub Actions (atau API build_type=workflow)
+# Settings → Pages → Source: Deploy from a branch → gh-pages / (root)
+# atau via API:
+gh api --method POST repos/Creaxide/project-showcase/pages -f build_type=legacy
+gh api --method PUT  repos/Creaxide/project-showcase/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'
 git push -u origin main
+npm run deploy:pages
 ```
 
 **Manual di dashboard Supabase**
@@ -179,7 +186,7 @@ src/ui/                     layout (header), components, toast, modal
 src/lib/                    store (live Supabase + demo), supabase, router,
                             base (GitHub Pages base path), media, format,
                             icons, dom
-.github/workflows/          deploy-pages.yml (GitHub Pages CI/CD)
+scripts/deploy-pages.sh     Build + push dist/ ke branch gh-pages
 src/data/demo-seed.json     Seed untuk mode demo lokal (generated)
 public/thumbs/*.svg         Artwork 10 proyek seed (generated)
 public/brand/binus-logo.png Logo dari file figcraft
