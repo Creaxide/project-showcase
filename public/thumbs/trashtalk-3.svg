@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#0B1220"/>
+<text x="68" y="86" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="start">Akurasi Model per Kategori</text>
+<text x="68" y="110" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#94A3B8" text-anchor="start">Evaluasi 1.240 citra · TensorFlow Lite</text>
+<rect x="84" y="106.19999999999999" width="58" height="303.8" rx="8" fill="#34D399" stroke="none" stroke-width="1"/>
+<text x="113" y="94.19999999999999" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">98%</text>
+<text x="113" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">PET</text>
+<rect x="192" y="118.59999999999997" width="58" height="291.40000000000003" rx="8" fill="#38BDF8" stroke="none" stroke-width="1"/>
+<text x="221" y="106.59999999999997" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">94%</text>
+<text x="221" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">Kertas</text>
+<rect x="300" y="127.89999999999998" width="58" height="282.1" rx="8" fill="#F59E0B" stroke="none" stroke-width="1"/>
+<text x="329" y="115.89999999999998" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">91%</text>
+<text x="329" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">Organik</text>
+<rect x="408" y="140.3" width="58" height="269.7" rx="8" fill="#A78BFA" stroke="none" stroke-width="1"/>
+<text x="437" y="128.3" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">87%</text>
+<text x="437" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">Kaca</text>
+<rect x="516" y="121.69999999999999" width="58" height="288.3" rx="8" fill="#2DD4BF" stroke="none" stroke-width="1"/>
+<text x="545" y="109.69999999999999" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">93%</text>
+<text x="545" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">Logam</text>
+<rect x="624" y="155.79999999999998" width="58" height="254.20000000000002" rx="8" fill="#FB7185" stroke="none" stroke-width="1"/>
+<text x="653" y="143.79999999999998" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#E2E8F0" text-anchor="middle">82%</text>
+<text x="653" y="438" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="middle">Residu</text>
+<line x1="68" y1="410" x2="732" y2="410" stroke="#334155"/>
+</svg>

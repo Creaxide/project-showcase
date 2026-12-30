@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#E8F1FA"/>
+<rect x="70" y="54" width="660" height="400" rx="22" fill="#FFFFFF" stroke="#DCE9F6" stroke-width="1"/>
+<rect x="70" y="54" width="660" height="58" rx="22" fill="#0F4C81" stroke="none" stroke-width="1"/>
+<rect x="70" y="92" width="660" height="20" rx="0" fill="#0F4C81" stroke="none" stroke-width="1"/>
+<text x="100" y="91" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="start">LabSlot</text>
+<text x="624" y="90" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#BAE6FD" text-anchor="end">Jadwal Lab · Ganjil</text>
+<rect x="100" y="138" width="104" height="56" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="152" y="160" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="middle">Sen</text>
+<text x="152" y="182" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">12</text>
+<rect x="220" y="138" width="104" height="56" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="272" y="160" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="middle">Sel</text>
+<text x="272" y="182" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">13</text>
+<rect x="340" y="138" width="104" height="56" rx="12" fill="#0F4C81" stroke="#E2E8F0" stroke-width="1"/>
+<text x="392" y="160" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#BAE6FD" text-anchor="middle">Rab</text>
+<text x="392" y="182" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF" text-anchor="middle">14</text>
+<rect x="460" y="138" width="104" height="56" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="512" y="160" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="middle">Kam</text>
+<text x="512" y="182" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">15</text>
+<rect x="580" y="138" width="104" height="56" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="632" y="160" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="middle">Jum</text>
+<text x="632" y="182" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#0F172A" text-anchor="middle">16</text>
+<rect x="100" y="220" width="600" height="38" rx="10" fill="#DBEAFE" stroke="none" stroke-width="1"/>
+<text x="116" y="244" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#0F4C81" text-anchor="start">08.00–10.00</text>
+<text x="254" y="244" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" fill="#0F172A" text-anchor="start">Lab Basis Data</text>
+<text x="684" y="244" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#0F4C81" text-anchor="end" letter-spacing="1">TERSEDIA</text>
+<rect x="100" y="268" width="600" height="38" rx="10" fill="#DCFCE7" stroke="none" stroke-width="1"/>
+<text x="116" y="292" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#047857" text-anchor="start">10.00–12.00</text>
+<text x="254" y="292" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" fill="#0F172A" text-anchor="start">Lab Jaringan</text>
+<text x="684" y="292" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="end" letter-spacing="1">TERSEDIA</text>
+<rect x="100" y="316" width="600" height="38" rx="10" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="116" y="340" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#B45309" text-anchor="start">13.00–15.00</text>
+<text x="254" y="340" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" fill="#0F172A" text-anchor="start">Lab RPL</text>
+<text x="684" y="340" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#B45309" text-anchor="end" letter-spacing="1">PENUH</text>
+<rect x="100" y="364" width="600" height="38" rx="10" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="116" y="388" font-family="Courier New, Courier, monospace" font-size="11" font-weight="800" fill="#6D28D9" text-anchor="start">15.00–17.00</text>
+<text x="254" y="388" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" fill="#0F172A" text-anchor="start">Lab AI</text>
+<text x="684" y="388" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#6D28D9" text-anchor="end" letter-spacing="1">TERSEDIA</text>
+</svg>

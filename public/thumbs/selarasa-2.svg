@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#FFF4E6"/>
+<rect x="56" y="46" width="688" height="408" rx="20" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1"/>
+<text x="88" y="100" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800" fill="#0F172A" text-anchor="start">Pesanan Saya</text>
+<text x="88" y="124" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#64748B" text-anchor="start">Lacak antrean dan ambil di kantin</text>
+<rect x="88" y="146" width="624" height="108" rx="18" fill="#F59E0B" stroke="none" stroke-width="1"/>
+<text x="114" y="188" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="start">Pesanan #A-14</text>
+<text x="114" y="212" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFF7ED" text-anchor="start">Nasi Gila Kampus · Kantin Utama · Rp 18k</text>
+<rect x="566" y="176" width="122" height="42" rx="21" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="627" y="202" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#B45309" text-anchor="middle" letter-spacing="1">4 MENIT LAGI</text>
+<circle cx="108" cy="304" r="18" fill="#10B981" opacity="0.16"/>
+<circle cx="108" cy="304" r="8" fill="#10B981"/>
+<text x="136" y="300" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#0F172A" text-anchor="start">Diterima</text>
+<text x="136" y="318" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="start">11:24</text>
+<line x1="220" y1="304" x2="286" y2="304" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="316" cy="304" r="18" fill="#F59E0B" opacity="0.16"/>
+<circle cx="316" cy="304" r="8" fill="#F59E0B"/>
+<text x="344" y="300" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#0F172A" text-anchor="start">Dimasak</text>
+<text x="344" y="318" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="start">11:26</text>
+<line x1="428" y1="304" x2="494" y2="304" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="524" cy="304" r="18" fill="#94A3B8" opacity="0.16"/>
+<circle cx="524" cy="304" r="8" fill="#94A3B8"/>
+<text x="552" y="300" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#0F172A" text-anchor="start">Siap diambil</text>
+<text x="552" y="318" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#64748B" text-anchor="start">11:30</text>
+<rect x="88" y="358" width="624" height="66" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="110" y="396" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#64748B" text-anchor="start">Tunjukkan kode QR di meja pengambilan</text>
+<rect x="592" y="372" width="98" height="38" rx="10" fill="#0F4C81" stroke="none" stroke-width="1"/>
+<text x="641" y="396" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF" text-anchor="middle">Lihat QR</text>
+</svg>

@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.vite/
+
+# env files (never commit secrets)
+.env*.local
+.env
+!.env.example
+
+# Vercel local link
+.vercel/
+
+# misc
+.DS_Store
+*.log
+
+# local test artefacts
+tests/screenshots/
+tests/.tmp/
+
+# private / superseded source documents (not part of the public site)
+PRD_Project_Showcase_CSSE.docx
+prototype/

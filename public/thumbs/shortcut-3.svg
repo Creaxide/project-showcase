@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141A3A"/><stop offset="1" stop-color="#3B1D4A"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#g)"/>
+<text x="64" y="88" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF" text-anchor="start">GARASI</text>
+<text x="64" y="114" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#94A3B8" text-anchor="start">Pilih kendaraan sebelum turun ke lintasan</text>
+<rect x="64" y="148" width="212" height="250" rx="18" fill="#0B1226" stroke="#334155" stroke-width="2"/>
+<rect x="64" y="148" width="212" height="250" rx="18" fill="none" stroke="#38BDF8" stroke-width="2"/>
+<rect x="82" y="168" width="176" height="116" rx="12" fill="#111A35" stroke="none" stroke-width="1"/>
+<polygon points="170,184 220,244 170,258 120,244" fill="#38BDF8"/>
+<polygon points="170,206 196,236 170,248 144,236" fill="#0EA5E9"/>
+<rect x="140" y="262" width="60" height="8" rx="4" fill="#38BDF8" opacity="0.7"/>
+<text x="82" y="322" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF" text-anchor="start">Vektor</text>
+<text x="82" y="344" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="start">Top speed 218 km/h</text>
+<rect x="82" y="360" width="98" height="24" rx="12" fill="#F59E0B" stroke="none" stroke-width="1"/>
+<text x="131" y="376" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="800" fill="#0F172A" text-anchor="middle" letter-spacing="1">DIPILIH</text>
+<rect x="292" y="148" width="212" height="250" rx="18" fill="#0B1226" stroke="#334155" stroke-width="1"/>
+<rect x="310" y="168" width="176" height="116" rx="12" fill="#111A35" stroke="none" stroke-width="1"/>
+<polygon points="398,184 448,244 398,258 348,244" fill="#F59E0B"/>
+<polygon points="398,206 424,236 398,248 372,236" fill="#DC2626"/>
+<rect x="368" y="262" width="60" height="8" rx="4" fill="#F59E0B" opacity="0.7"/>
+<text x="310" y="322" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF" text-anchor="start">Rampo</text>
+<text x="310" y="344" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="start">Top speed 196 km/h</text>
+<rect x="310" y="360" width="98" height="24" rx="12" fill="#0F4C81" stroke="none" stroke-width="1"/>
+<text x="359" y="376" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">PILIH</text>
+<rect x="520" y="148" width="212" height="250" rx="18" fill="#0B1226" stroke="#334155" stroke-width="1"/>
+<rect x="538" y="168" width="176" height="116" rx="12" fill="#111A35" stroke="none" stroke-width="1"/>
+<polygon points="626,184 676,244 626,258 576,244" fill="#A78BFA"/>
+<polygon points="626,206 652,236 626,248 600,236" fill="#6D28D9"/>
+<rect x="596" y="262" width="60" height="8" rx="4" fill="#A78BFA" opacity="0.7"/>
+<text x="538" y="322" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF" text-anchor="start">Noktah</text>
+<text x="538" y="344" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="start">Top speed 204 km/h</text>
+<rect x="538" y="360" width="98" height="24" rx="12" fill="#0F4C81" stroke="none" stroke-width="1"/>
+<text x="587" y="376" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">PILIH</text>
+</svg>

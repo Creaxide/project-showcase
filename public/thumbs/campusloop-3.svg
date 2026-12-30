@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#0B2545"/>
+<circle cx="120" cy="420" r="200" fill="#0F4C81" opacity="0.5"/>
+<circle cx="700" cy="80" r="160" fill="#1C94C7" opacity="0.3"/>
+<text x="72" y="86" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" fill="#FFFFFF" text-anchor="start">Peta Okupansi · Lantai 4</text>
+<text x="72" y="110" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#BAE6FD" text-anchor="start">Diperbarui real-time dari sensor ruang</text>
+<rect x="72" y="150" width="210" height="132" rx="14" fill="#10B981" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="90" y="188" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">R.402</text>
+<text x="90" y="212" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">78% penuh</text>
+<rect x="300" y="150" width="160" height="132" rx="14" fill="#38BDF8" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="318" y="188" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">R.405</text>
+<text x="318" y="212" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">44% penuh</text>
+<rect x="478" y="150" width="118" height="132" rx="14" fill="#F59E0B" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="496" y="188" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">R.403</text>
+<text x="496" y="212" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">100% penuh</text>
+<rect x="614" y="150" width="114" height="132" rx="14" fill="#64748B" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="632" y="188" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">R.408</text>
+<text x="632" y="212" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">22% penuh</text>
+<rect x="72" y="300" width="268" height="118" rx="14" fill="#0EA5E9" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="90" y="338" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">LAB CSSE</text>
+<text x="90" y="362" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">54% penuh</text>
+<rect x="358" y="300" width="370" height="118" rx="14" fill="#10B981" stroke="none" stroke-width="1" opacity="0.9"/>
+<text x="376" y="338" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="start">AUDITORIUM</text>
+<text x="376" y="362" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="start">31% penuh</text>
+<text x="72" y="460" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#94A3B8" text-anchor="start">Legenda:</text>
+<circle cx="168" cy="456" r="6" fill="#10B981"/>
+<text x="180" y="460" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#CBD5E1" text-anchor="start">Lengang</text>
+<circle cx="262" cy="456" r="6" fill="#38BDF8"/>
+<text x="274" y="460" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#CBD5E1" text-anchor="start">Sedang</text>
+<circle cx="356" cy="456" r="6" fill="#F59E0B"/>
+<text x="368" y="460" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#CBD5E1" text-anchor="start">Penuh</text>
+<circle cx="450" cy="456" r="6" fill="#64748B"/>
+<text x="462" y="460" font-family="Courier New, Courier, monospace" font-size="10" font-weight="700" fill="#CBD5E1" text-anchor="start">Tutup</text>
+</svg>
