@@ -1,8 +1,4 @@
-import "@fontsource/red-hat-display/latin-500.css";
-import "@fontsource/red-hat-display/latin-600.css";
-import "@fontsource/red-hat-display/latin-700.css";
 import "@fontsource/red-hat-display/latin-800.css";
-import "@fontsource/red-hat-display/latin-900.css";
 import "@fontsource/red-hat-text/latin-400.css";
 import "@fontsource/red-hat-text/latin-500.css";
 import "@fontsource/red-hat-text/latin-600.css";

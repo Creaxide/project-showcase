@@ -26,8 +26,6 @@ const ICONS = {
   menu: (s) => stroke('<path d="M4 7h16M4 12h16M4 17h16"/>', s, 2),
   logout: (s) => stroke('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/>', s),
   user: (s) => stroke('<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>', s),
-  users: (s) => stroke('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6 6 0 0 1 3.5 5.5"/>', s),
-  trash: (s) => stroke('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>', s),
   edit: (s) => stroke('<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>', s),
   mail: (s) => stroke('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>', s),
   lock: (s) => stroke('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', s),
@@ -47,21 +45,9 @@ const ICONS = {
   list: (s) => stroke('<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', s),
   inbox: (s) => stroke('<path d="M4 5h16l2 9v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5l2-9Z"/><path d="M2 14h6l1.5 2h5L16 14h6"/>', s),
   history: (s) => stroke('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8"/><path d="M12 8v4l2.8 1.8"/>', s),
-  sparkles: (s) => stroke('<path d="m12 3 1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/><path d="m19 15 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/>', s),
-  code: (s) => stroke('<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/>', s),
-  filter: (s) => stroke('<path d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5Z"/>', s),
-  location: (s) => stroke('<path d="M12 21s7-5.6 7-12a7 7 0 1 0-14 0c0 6.4 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>', s),
-  camera: (s) => stroke('<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/>', s),
 };
 
-export function icon(name, size = 18, strokeWidth) {
+export function icon(name, size = 18) {
   const builder = ICONS[name];
-  if (!builder) return "";
-  return strokeWidth && name !== "google" ? builderIconWithWidth(name, size, strokeWidth) : builder(size);
-}
-
-function builderIconWithWidth(name, size, sw) {
-  // Only used for a handful of stroke icons where a bolder weight helps.
-  const raw = ICONS[name](size);
-  return raw.replace('stroke-width="1.8"', `stroke-width="${sw}"`);
+  return builder ? builder(size) : "";
 }

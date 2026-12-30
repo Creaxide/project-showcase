@@ -21,6 +21,3 @@ dist/
 tests/screenshots/
 tests/.tmp/
 
-# private / superseded source documents (not part of the public site)
-PRD_Project_Showcase_CSSE.docx
-prototype/
