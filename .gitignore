@@ -21,3 +21,7 @@ dist/
 tests/screenshots/
 tests/.tmp/
 
+
+# design sources kept locally (not part of the published repo)
+*.figcraft
+prototype-modern/

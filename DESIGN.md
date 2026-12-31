@@ -1,6 +1,6 @@
 # Design System — Project Showcase CSSE (Modern)
 
-Source of truth: `Project Showcase CSSE — Modern.figcraft` (pages Public, Student, Admin, System & Workflow). Rendered references live in `prototype-modern/`. Tokens are implemented as CSS custom properties in `src/styles.css`.
+Design source: the **Project Showcase CSSE — Modern** figcraft file (kept locally, not tracked in this repo). Tokens are implemented as CSS custom properties in `src/styles.css`; this document is the in-repo reference.
 
 ## Visual direction
 

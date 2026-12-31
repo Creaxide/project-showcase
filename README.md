@@ -2,7 +2,7 @@
 
 Katalog karya mahasiswa **Computer Science & Software Engineering, BINUS University**. Publik menjelajahi proyek yang sudah ditinjau; mahasiswa mengirim dan mengelola proyeknya; satu admin meninjau, menerbitkan, atau menolak dengan alasan tertulis.
 
-Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcase CSSE — Modern.figcraft`), dengan mode terang/gelap dan layout responsif.
+Tampilan mengikuti desain **Project Showcase CSSE — Modern**, dengan mode terang/gelap dan layout responsif.
 
 **Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 62 assertion.
 
@@ -192,7 +192,7 @@ scripts/deploy-pages.sh     Build + push dist/ ke branch gh-pages
 src/data/demo-seed.json     Seed untuk mode demo lokal (generated)
 public/thumbs/*.svg         Artwork 10 proyek seed (generated)
 public/videos/*.mp4         Klip walkthrough seed 10 proyek (generated)
-public/brand/binus-logo.png Logo dari file figcraft
+public/brand/binus-logo.png Logo BINUS University
 supabase/migrations/        Skema, RLS, trigger, storage, catalog index
 supabase/seed.sql           Seed demo (generated)
 seed/data.json              Sumber data seed
@@ -200,7 +200,6 @@ scripts/                    build_seed.py, gen_thumbs.py, gen_videos.py,
                             deploy-pages.sh
 tests/e2e.mjs               Smoke test end-to-end
 DESIGN.md                   Token & komponen desain Modern
-PROTOTYPE.md                Catatan prototipe/figcraft
 ```
 
 ## Batasan yang diketahui (v1)

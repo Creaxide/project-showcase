@@ -277,7 +277,6 @@ export function renderProject(ctx) {
     let videoBlock = null;
     if (video) {
       const frame = h("div", { class: "video-frame" });
-      const videoChip = h("span", { class: "video-chip" }, h("span", { class: "video-chip__dot", "aria-hidden": "true" }), "Video Showcase");
       const makeIframe = (src) =>
         h("iframe", {
           class: "video-frame__media",
@@ -316,7 +315,7 @@ export function renderProject(ctx) {
         );
         playButton.addEventListener("click", () => {
           const autoplaySrc = `${video.src}${video.src.includes("?") ? "&" : "?"}autoplay=1`;
-          frame.replaceChildren(makeIframe(autoplaySrc), videoChip);
+          frame.replaceChildren(makeIframe(autoplaySrc));
         });
         facade.append(playButton);
         frame.append(facade);
@@ -335,7 +334,6 @@ export function renderProject(ctx) {
           ),
         );
       }
-      frame.append(videoChip);
       let fallbackNote = null;
       if (video.fallbackUrl && video.kind === "youtube") {
         fallbackNote = h(
