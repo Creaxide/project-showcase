@@ -38,11 +38,11 @@
         "Reynold Suherman",
         "Gilbert Viant T. Gultom"
       ],
-      "github_url": "https://github.com/example/campusloop",
-      "demo_url": "https://example.com/campusloop",
-      "youtube_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/campusloop.mp4",
       "thumbnail_path": "/thumbs/campusloop.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -72,11 +72,11 @@
       "team_members": [
         "Ayu Larasati"
       ],
-      "github_url": "https://github.com/example/selarasa",
-      "demo_url": "https://example.com/selarasa",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/selarasa.mp4",
       "thumbnail_path": "/thumbs/selarasa.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -107,11 +107,11 @@
         "Kevin Halim",
         "Salsabila Putri"
       ],
-      "github_url": "https://github.com/example/lumen",
-      "demo_url": "https://example.com/lumen",
-      "youtube_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/lumen.mp4",
       "thumbnail_path": "/thumbs/lumen.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -128,7 +128,7 @@
     },
     {
       "id": "11111111-1111-4111-8111-111111111114",
-      "author_email": "admin@binus.ac.id",
+      "author_email": "student@binus.ac.id",
       "title": "RuangAkses",
       "description": "Panduan rute aksesibilitas gedung kampus dengan status lift, jalur ramp, dan akses difabel.\n\nFitur Utama:\n- Rute aksesibel dari pintu masuk menuju ruang tujuan\n- Status lift dan ramp yang diperbarui pengelola gedung\n- Info fasilitas prioritas seperti toilet dan parkir difabel",
       "category": "app",
@@ -141,11 +141,11 @@
       "team_members": [
         "Alya Rahma"
       ],
-      "github_url": "https://github.com/example/ruangakses",
-      "demo_url": "https://example.com/ruangakses",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/ruangakses.mp4",
       "thumbnail_path": "/thumbs/ruangakses.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -176,11 +176,11 @@
         "Rafi Mahendra",
         "Kevin Halim"
       ],
-      "github_url": "https://github.com/example/shortcut",
-      "demo_url": "https://example.com/shortcut",
-      "youtube_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/shortcut.mp4",
       "thumbnail_path": "/thumbs/shortcut.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -197,7 +197,7 @@
     },
     {
       "id": "11111111-1111-4111-8111-111111111116",
-      "author_email": "admin@binus.ac.id",
+      "author_email": "student@binus.ac.id",
       "title": "KodeKita",
       "description": "Ruang kelas coding kolaboratif untuk mata kuliah pemrograman dengan editor bersama dan riwayat versi.\n\nFitur Utama:\n- Editor kode kolaboratif real-time untuk kelompok kecil\n- Riwayat versi otomatis dan komentar dosen per baris\n- Template latihan siap pakai untuk mata kuliah dasar",
       "category": "other",
@@ -210,11 +210,11 @@
       "team_members": [
         "Reynold Suherman"
       ],
-      "github_url": "https://github.com/example/kodekita",
-      "demo_url": "https://example.com/kodekita",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/kodekita.mp4",
       "thumbnail_path": "/thumbs/kodekita.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -248,11 +248,11 @@
         "Kevin Halim",
         "Salsabila Putri"
       ],
-      "github_url": "https://github.com/example/trashtalk",
-      "demo_url": "https://example.com/trashtalk",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/trashtalk.mp4",
       "thumbnail_path": "/thumbs/trashtalk.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -281,11 +281,11 @@
       "team_members": [
         "Nadia Putri"
       ],
-      "github_url": "https://github.com/example/labslot",
-      "demo_url": "https://example.com/labslot",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/labslot.mp4",
       "thumbnail_path": "/thumbs/labslot.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -315,11 +315,11 @@
       "team_members": [
         "Alya Rahma"
       ],
-      "github_url": "https://github.com/example/ecopulse",
-      "demo_url": "https://example.com/ecopulse",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/ecopulse.mp4",
       "thumbnail_path": "/thumbs/ecopulse.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -349,11 +349,11 @@
         "Kevin Halim",
         "Rafi Mahendra"
       ],
-      "github_url": "https://github.com/example/studiomap",
-      "demo_url": "https://example.com/studiomap",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/studiomap.mp4",
       "thumbnail_path": "/thumbs/studiomap.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [

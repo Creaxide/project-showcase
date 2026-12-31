@@ -2,11 +2,35 @@ import { h, clear } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { isAdmin, store } from "../lib/store";
 import { projectCard, motif, loadingState, emptyState, sectionTitle } from "../ui/components";
+import { toast } from "../ui/toast";
 
 const PAGE_SIZE = 6;
 const CATEGORIES = ["all", "game", "website", "app", "other"];
 const STATUSES = ["all", "completed", "in_progress"];
 const SORTS = ["newest", "oldest", "title"];
+const CATALOG_CACHE_KEY = "ps_catalog_cache_v1";
+
+function readCatalogCache() {
+  try {
+    const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const projects = parsed?.projects;
+    if (!Array.isArray(projects) || !projects.length) return null;
+    const valid = projects.every((p) => p && typeof p.id === "string" && typeof p.title === "string" && p.review_status === "approved");
+    return valid ? projects : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCatalogCache(projects) {
+  try {
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), projects }));
+  } catch {
+    // Private mode or full storage: the live catalog still works without a cache.
+  }
+}
 
 export function renderHome(ctx) {
   const query = ctx.route.query;
@@ -20,7 +44,7 @@ export function renderHome(ctx) {
   };
 
   let approved = [];
-  let initialised = false;
+  let hasCachedCatalog = false;
 
   const roleBanner = h("div", { class: "home-banner-slot" });
   const listSlot = h("div", { class: "home-list" }, loadingState("Memuat katalog proyek…"));
@@ -376,12 +400,18 @@ export function renderHome(ctx) {
   async function load() {
     try {
       approved = await store.listApprovedProjects();
-      initialised = true;
+      hasCachedCatalog = false;
+      writeCatalogCache(approved);
       renderTagOptions();
       renderCategoryButtons();
       renderList();
       loadBanner();
     } catch (error) {
+      if (hasCachedCatalog) {
+        // Stale-while-revalidate: keep showing the last known public catalog.
+        toast("Menampilkan katalog tersimpan; gagal memperbarui data terbaru.", "warning", 6000);
+        return;
+      }
       clear(listSlot);
       listSlot.append(
         emptyState({
@@ -395,7 +425,16 @@ export function renderHome(ctx) {
     }
   }
 
-  if (initialised) renderList();
+  // Render the last successful public catalog immediately, then refresh from
+  // Supabase in the background so first paint never blocks on the REST call.
+  const cachedCatalog = readCatalogCache();
+  if (cachedCatalog) {
+    approved = cachedCatalog;
+    hasCachedCatalog = true;
+    renderTagOptions();
+    renderCategoryButtons();
+    renderList();
+  }
   load();
   return root;
 }

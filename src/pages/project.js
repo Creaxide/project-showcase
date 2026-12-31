@@ -277,23 +277,51 @@ export function renderProject(ctx) {
     let videoBlock = null;
     if (video) {
       const frame = h("div", { class: "video-frame" });
+      const videoChip = h("span", { class: "video-chip" }, h("span", { class: "video-chip__dot", "aria-hidden": "true" }), "Video Showcase");
+      const makeIframe = (src) =>
+        h("iframe", {
+          class: "video-frame__media",
+          src,
+          title: `Video showcase ${project.title}`,
+          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+          allowfullscreen: true,
+          referrerpolicy: "strict-origin-when-cross-origin",
+        });
       if (video.kind === "upload") {
         const vid = h("video", { class: "video-frame__media", controls: true, preload: "metadata", playsinline: true, poster: thumbSrc || null });
         vid.append(h("source", { src: video.src }));
         vid.append("Browser kamu tidak mendukung pemutar video HTML5.");
         frame.append(vid);
-      } else if (video.kind === "youtube" || video.kind === "drive") {
-        frame.append(
-          h("iframe", {
-            class: "video-frame__media",
-            src: video.src,
-            title: `Video showcase ${project.title}`,
+      } else if (video.kind === "youtube") {
+        // Click-to-load facade: no YouTube iframe or third-party requests until
+        // the visitor presses play. Keeps first paint clean and avoids the black
+        // first frame / failed YouTube thumbnail requests on initial render.
+        const facade = h("div", { class: "video-facade" });
+        if (thumbSrc) {
+          const poster = h("img", {
+            class: "video-facade__poster",
+            src: thumbSrc,
+            alt: "",
             loading: "lazy",
-            allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-            allowfullscreen: true,
-            referrerpolicy: "strict-origin-when-cross-origin",
-          }),
+            decoding: "async",
+          });
+          poster.addEventListener("error", () => poster.remove());
+          facade.append(poster);
+        }
+        const playButton = h(
+          "button",
+          { type: "button", class: "video-facade__play", "aria-label": `Putar video showcase ${project.title} di YouTube` },
+          h("span", { class: "video-facade__play-icon", html: icon("play", 24) }),
+          h("span", { class: "video-facade__play-copy" }, h("strong", null, "Putar Video"), h("small", null, "YouTube · klik untuk memuat pemutar")),
         );
+        playButton.addEventListener("click", () => {
+          const autoplaySrc = `${video.src}${video.src.includes("?") ? "&" : "?"}autoplay=1`;
+          frame.replaceChildren(makeIframe(autoplaySrc), videoChip);
+        });
+        facade.append(playButton);
+        frame.append(facade);
+      } else if (video.kind === "drive") {
+        frame.append(makeIframe(video.src));
       } else {
         frame.classList.add("video-frame--fallback");
         frame.append(
@@ -307,7 +335,7 @@ export function renderProject(ctx) {
           ),
         );
       }
-      frame.append(h("span", { class: "video-chip" }, h("span", { class: "video-chip__dot", "aria-hidden": "true" }), "Video Showcase"));
+      frame.append(videoChip);
       let fallbackNote = null;
       if (video.fallbackUrl && video.kind === "youtube") {
         fallbackNote = h(

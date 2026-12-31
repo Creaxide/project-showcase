@@ -299,6 +299,13 @@ try {
   console.log("\n6. Public discovery + detail");
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".project-card");
+  // The catalog may paint from localStorage first (stale-while-revalidate);
+  // wait for the fresh Supabase result containing the newly approved project.
+  await page.waitForFunction(
+    (title) => Array.from(document.querySelectorAll(".project-card__title")).some((el) => el.textContent === title),
+    TITLE,
+    { timeout: 30000 },
+  );
   check((await page.locator(".pagination .page-btn").count()) >= 4, "pagination appears when approved projects exceed one page");
   await page.locator(".pagination .page-btn", { hasText: /^2$/ }).click();
   await page.waitForFunction(() => document.querySelector(".pagination .page-btn.is-active")?.textContent === "2");
@@ -359,7 +366,10 @@ try {
   await page.waitForURL((url) => url.pathname === pathOf(`/projects/${projectId}`));
   await page.waitForSelector(".detail-title");
   check((await page.locator(".detail-title").innerText()) === TITLE, "public detail page renders the project");
-  check((await page.locator(".video-frame iframe").count()) === 1 && (await page.locator(".video-frame iframe").getAttribute("src")).includes("youtube-nocookie.com/embed/"), "YouTube showcase embeds as the primary video");
+  check((await page.locator(".video-facade").count()) === 1 && (await page.locator(".video-frame iframe").count()) === 0, "YouTube showcase waits behind a click-to-play facade");
+  await page.locator(".video-facade__play").click();
+  await page.waitForSelector(".video-frame iframe");
+  check((await page.locator(".video-frame iframe").getAttribute("src")).includes("youtube-nocookie.com/embed/"), "YouTube iframe loads only after the visitor presses play");
   check((await page.locator(".about-card__text").allInnerTexts()).join(" ").includes("Pembaruan pasca-terbit"), "approved owner edit is live on the public detail page");
   check((await page.locator(".about-card__features .feature-list li").count()) === 3, "description feature block renders as a checklist");
   check((await page.locator(".gallery-item").count()) === 1, "Google Drive screenshot is listed in the gallery");

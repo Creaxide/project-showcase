@@ -4,7 +4,7 @@ Katalog karya mahasiswa **Computer Science & Software Engineering, BINUS Univers
 
 Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcase CSSE — Modern.figcraft`), dengan mode terang/gelap dan layout responsif.
 
-**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 59 assertion.
+**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 60 assertion.
 
 ## Fitur
 
@@ -33,7 +33,7 @@ Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcas
 
 > Kredensial lemah ini hanya untuk demo. Ganti sebelum publikasi/non-demo.
 
-Data seed: 6 proyek `approved`, 3 `pending`, 1 `rejected`; semuanya dapat dihapus admin.
+Data seed: 6 proyek `approved`, 3 `pending`, 1 `rejected`; semuanya dapat dihapus admin. Dibagi merata antara dua akun demo (3 proyek approved per akun). Seed memakai artwork SVG ilustratif dan klip walkthrough MP4 lokal di `public/videos/` (dibuat dari artwork yang sama) — **tanpa tautan eksternal palsu** (`example.com`/`github.com/example` sudah dihapus); field GitHub/Live Demo sengaja kosong sampai ada URL nyata.
 
 ## Menjalankan lokal
 
@@ -65,6 +65,7 @@ Tanpa `.env.local` (atau dengan `VITE_DEMO=1`), aplikasi berjalan di **mode demo
 | `npm run preview` | Menyajikan hasil build di `http://localhost:4173` |
 | `npm run test:e2e` | Smoke test Playwright end-to-end (lihat di bawah) |
 | `npm run seed:build` | Regenerasi `supabase/seed.sql` + `src/data/demo-seed.json` dari `seed/data.json` |
+| `python3 scripts/gen_videos.py` | Regenerasi klip walkthrough seed di `public/videos/` (butuh `rsvg-convert` + `ffmpeg`) |
 
 ## Supabase setup
 
@@ -76,6 +77,7 @@ Project demo yang dipakai: `mzmgngaabsowswwvgbdr` (sudah termigrasi + ter-seed).
    - `supabase/migrations/000002_hybrid_modern.sql` — profil singkat (`nim`, `angkatan`, GitHub, LinkedIn), kolom Google Drive untuk thumbnail/video/screenshot, `moderation_logs`, helper admin, RLS hybrid.
    - `supabase/migrations/000003_admin_storage_cleanup.sql` — izin admin menghapus file storage proyek mana pun.
    - `supabase/migrations/000004_prd_alignment.sql` — pembersihan idempoten untuk project yang sempat menjalankan draf awal (menghapus kolom non-PRD `projects.drive_url` dan `profiles.updated_at`). Project baru tetap aman menjalankannya.
+   - `supabase/migrations/000005_catalog_index.sql` — partial index `projects_catalog_approved_idx (created_at desc) where review_status = 'approved'` untuk katalog publik.
    
    Project demo `mzmgngaabsowswwvgbdr` sudah menerapkan seluruh migrasi di atas (ditambah fix `profiles_updated_at_fix` saat pengembangan); skema akhirnya sama dengan PRD §8.
 3. Seed konten demo: jalankan `supabase/seed.sql` (idempoten).
@@ -115,7 +117,7 @@ Objek disimpan di `<auth.uid()>/thumbnails/...`, `<auth.uid()>/screenshots/...`,
 
 ## End-to-end test
 
-Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 59 assertion; mode demo lulus 58 assertion (unggahan video dinonaktifkan di demo).
+Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube click-to-play facade + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 60 assertion; mode demo lulus 59 assertion (unggahan video dinonaktifkan di demo).
 
 ```bash
 # 1. Produksi GitHub Pages (live Supabase)
@@ -189,11 +191,13 @@ src/lib/                    store (live Supabase + demo), supabase, router,
 scripts/deploy-pages.sh     Build + push dist/ ke branch gh-pages
 src/data/demo-seed.json     Seed untuk mode demo lokal (generated)
 public/thumbs/*.svg         Artwork 10 proyek seed (generated)
+public/videos/*.mp4         Klip walkthrough seed 10 proyek (generated)
 public/brand/binus-logo.png Logo dari file figcraft
-supabase/migrations/        Skema, RLS, trigger, storage
+supabase/migrations/        Skema, RLS, trigger, storage, catalog index
 supabase/seed.sql           Seed demo (generated)
 seed/data.json              Sumber data seed
-scripts/                    build_seed.py, gen_thumbs.py
+scripts/                    build_seed.py, gen_thumbs.py, gen_videos.py,
+                            deploy-pages.sh
 tests/e2e.mjs               Smoke test end-to-end
 DESIGN.md                   Token & komponen desain Modern
 PROTOTYPE.md                Catatan prototipe/figcraft
@@ -205,6 +209,10 @@ PROTOTYPE.md                Catatan prototipe/figcraft
 - Satu admin berbasis email; belum ada manajemen peran.
 - Unggahan file dilakukan langsung saat dipilih di form; jika pengguna menutup tab sebelum menyimpan/membatalkan, file bisa tertinggal di storage (tombol Batal dan hapus proyek membersihkan file).
 - Video Drive diputar lewat iframe `drive.google.com/file/d/<id>/preview`; link folder ditolak sebagai video dan menampilkan fallback.
+- **GitHub Pages tidak punya rewrite 200 untuk SPA:** direct load URL bersih seperti `/projects/:id` atau `/admin` dilayani lewat `404.html` sehingga konten benar tetap tampil, tetapi status HTTP-nya 404. Navigasi dari dalam aplikasi tetap memakai URL bersih tanpa reload.
+- **YouTube memakai click-to-load facade:** iframe/script YouTube baru dimuat setelah pengunjung menekan tombol Putar Video, sehingga tidak ada request pihak ketiga atau frame hitam saat halaman pertama dibuka.
+- **Katalog publik memakai stale-while-revalidate:** hasil sukses terakhir disimpan di `localStorage` dan langsung dirender, lalu diperbarui dari Supabase di background; jika REST gagal, katalog tersimpan tetap tampil dengan peringatan.
+- **Seed bukan proyek nyata:** ilustrasi screenshot dan klip video dibuat khusus untuk demo; tautan GitHub/Live Demo dikosongkan alih-alih memakai URL placeholder.
 - `public_profiles` sengaja berupa view `security definer` yang hanya mengekspos `id`, `display_name`, `avatar_url` (tanpa email) agar kartu publik bisa menampilkan nama pengirim tanpa membuka tabel `profiles`.
 - Google OAuth dan reset kata sandi memerlukan konfigurasi Redirect URL di dashboard Supabase. Provider Google belum diaktifkan di project demo saat ini; tombol dan alur kodenya sudah siap.
 - Halaman admin memakai `/admin` (antrean tinjauan) dan `/admin/projects` (semua proyek + riwayat moderasi) sesuai pemisahan flow pada desain Modern.

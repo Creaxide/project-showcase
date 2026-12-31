@@ -39,11 +39,11 @@
         "Reynold Suherman",
         "Gilbert Viant T. Gultom"
       ],
-      "github_url": "https://github.com/example/campusloop",
-      "demo_url": "https://example.com/campusloop",
-      "youtube_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/campusloop.mp4",
       "thumbnail_path": "/thumbs/campusloop.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -76,11 +76,11 @@
       "team_members": [
         "Ayu Larasati"
       ],
-      "github_url": "https://github.com/example/selarasa",
-      "demo_url": "https://example.com/selarasa",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/selarasa.mp4",
       "thumbnail_path": "/thumbs/selarasa.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -114,11 +114,11 @@
         "Kevin Halim",
         "Salsabila Putri"
       ],
-      "github_url": "https://github.com/example/lumen",
-      "demo_url": "https://example.com/lumen",
-      "youtube_url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/lumen.mp4",
       "thumbnail_path": "/thumbs/lumen.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -151,11 +151,11 @@
       "team_members": [
         "Alya Rahma"
       ],
-      "github_url": "https://github.com/example/ruangakses",
-      "demo_url": "https://example.com/ruangakses",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/ruangakses.mp4",
       "thumbnail_path": "/thumbs/ruangakses.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -168,9 +168,9 @@
       "rejection_reason": null,
       "created_at": "2026-12-05T08:00:00+00:00",
       "updated_at": "2026-12-06T10:00:00+00:00",
-      "author_id": "b0000000-0000-4000-8000-000000000001",
+      "author_id": "b0000000-0000-4000-8000-000000000002",
       "author": {
-        "display_name": "Gilbert Gultom",
+        "display_name": "Nadia Putri",
         "avatar_url": null
       }
     },
@@ -189,11 +189,11 @@
         "Rafi Mahendra",
         "Kevin Halim"
       ],
-      "github_url": "https://github.com/example/shortcut",
-      "demo_url": "https://example.com/shortcut",
-      "youtube_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "github_url": null,
+      "demo_url": null,
+      "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/shortcut.mp4",
       "thumbnail_path": "/thumbs/shortcut.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -226,11 +226,11 @@
       "team_members": [
         "Reynold Suherman"
       ],
-      "github_url": "https://github.com/example/kodekita",
-      "demo_url": "https://example.com/kodekita",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/kodekita.mp4",
       "thumbnail_path": "/thumbs/kodekita.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -243,9 +243,9 @@
       "rejection_reason": null,
       "created_at": "2026-11-25T08:00:00+00:00",
       "updated_at": "2026-12-06T10:00:00+00:00",
-      "author_id": "b0000000-0000-4000-8000-000000000001",
+      "author_id": "b0000000-0000-4000-8000-000000000002",
       "author": {
-        "display_name": "Gilbert Gultom",
+        "display_name": "Nadia Putri",
         "avatar_url": null
       }
     },
@@ -267,11 +267,11 @@
         "Kevin Halim",
         "Salsabila Putri"
       ],
-      "github_url": "https://github.com/example/trashtalk",
-      "demo_url": "https://example.com/trashtalk",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/trashtalk.mp4",
       "thumbnail_path": "/thumbs/trashtalk.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -304,11 +304,11 @@
       "team_members": [
         "Nadia Putri"
       ],
-      "github_url": "https://github.com/example/labslot",
-      "demo_url": "https://example.com/labslot",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/labslot.mp4",
       "thumbnail_path": "/thumbs/labslot.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -342,11 +342,11 @@
       "team_members": [
         "Alya Rahma"
       ],
-      "github_url": "https://github.com/example/ecopulse",
-      "demo_url": "https://example.com/ecopulse",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/ecopulse.mp4",
       "thumbnail_path": "/thumbs/ecopulse.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -380,11 +380,11 @@
         "Kevin Halim",
         "Rafi Mahendra"
       ],
-      "github_url": "https://github.com/example/studiomap",
-      "demo_url": "https://example.com/studiomap",
+      "github_url": null,
+      "demo_url": null,
       "youtube_url": null,
       "drive_video_url": null,
-      "video_path": null,
+      "video_path": "/videos/studiomap.mp4",
       "thumbnail_path": "/thumbs/studiomap.svg",
       "drive_thumbnail_url": null,
       "screenshot_paths": [
@@ -493,8 +493,8 @@
       "id": "33333333-3333-4333-8333-000000000130",
       "project_id": "11111111-1111-4111-8111-111111111114",
       "project_title": "RuangAkses",
-      "actor_id": "b0000000-0000-4000-8000-000000000001",
-      "actor_email": "admin@binus.ac.id",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "actor_email": "student@binus.ac.id",
       "action": "submitted",
       "old_status": null,
       "new_status": "pending",
@@ -577,8 +577,8 @@
       "id": "33333333-3333-4333-8333-000000000150",
       "project_id": "11111111-1111-4111-8111-111111111116",
       "project_title": "KodeKita",
-      "actor_id": "b0000000-0000-4000-8000-000000000001",
-      "actor_email": "admin@binus.ac.id",
+      "actor_id": "b0000000-0000-4000-8000-000000000002",
+      "actor_email": "student@binus.ac.id",
       "action": "submitted",
       "old_status": null,
       "new_status": "pending",

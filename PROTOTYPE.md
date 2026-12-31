@@ -28,3 +28,11 @@ Modern BINUS CSSE identity with soft elevation, rounded cards (10–16 px), and 
 - **Data variations from mockups:** real counts and dates come from seed content (6 approved, 3 pending, 1 rejected). Names in mockup cards not backed by accounts are shown as team members; project ownership uses the two demo accounts (`student@binus.ac.id`, `admin@binus.ac.id`).
 - Form media supports both Supabase Storage uploads and public Google Drive links; video priority matches the PRD: YouTube → uploaded MP4/WebM → Drive preview. The mockup's generic “Google Drive (Berkas / Dokumen Proyek)” folder link is **not** part of the PRD template and was removed; only `drive_thumbnail_url`, `drive_video_url`, and `drive_screenshot_urls` exist in the schema.
 - The login tab's Google button reads “Masuk dengan Google” to match PRD §7 (the mockup's “Lanjutkan dengan Google” copy was adjusted).
+
+## Independent review follow-ups
+
+- Seed content: removed all fake `example.com` / `github.com/example` links and unrelated third-party YouTube placeholders. Each seed project now carries a relevant local MP4 walkthrough generated from its own artwork (`public/videos/`, `scripts/gen_videos.py`), and the six approved seeds are split 3/3 between the demo student and demo admin accounts.
+- YouTube embeds use a click-to-load poster facade (project artwork + Putar Video button); the `youtube-nocookie.com` iframe loads only on click.
+- Mobile: category pills wrap instead of clipping; discovery selects fill their 48 px wrapper; primary buttons, pills, header icon buttons, menu rows, pagination, and admin table actions are ≥44 px touch targets at ≤720 px.
+- Performance: composite partial index for the approved catalog + stale-while-revalidate `localStorage` cache so the homepage paints cached projects immediately while Supabase refreshes in the background.
+- Known GitHub Pages limitation: clean deep-link loads still receive HTTP 404 with the client-rendered `404.html` body.
