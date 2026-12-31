@@ -4,7 +4,7 @@ Katalog karya mahasiswa **Computer Science & Software Engineering, BINUS Univers
 
 Tampilan mengikuti desain **Project Showcase CSSE — Modern**, dengan mode terang/gelap dan layout responsif.
 
-**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 62 assertion.
+**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 63 assertion.
 
 ## Fitur
 
@@ -53,8 +53,8 @@ Tanpa `.env.local` (atau dengan `VITE_DEMO=1`), aplikasi berjalan di **mode demo
 |---|---|---|
 | `VITE_SUPABASE_URL` | Ya (live) | URL project Supabase, mis. `https://<ref>.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Ya (live) | Publishable key atau legacy anon key (aman di browser; dilindungi RLS) |
-| `ADMIN_EMAIL` | Tidak | Single admin PRD §4.3, default `admin@binus.ac.id`. Di-inject saat build (bukan rahasia) dan harus sama dengan `private.app_settings.admin_email` di database. Alias lama `VITE_ADMIN_EMAIL` masih didukung. |
-| `VITE_DEMO` | Tidak | Isi `1` untuk memaksa mode demo lokal |
+| `ADMIN_EMAIL` | Tidak | Email admin untuk **mode demo lokal** dan fallback jika RPC `is_admin()` tidak dapat dijangkau. Di mode live, peran admin diambil dari database (`is_admin()`), jadi mengganti admin cukup mengubah `private.app_settings`. Alias lama `VITE_ADMIN_EMAIL` masih didukung. |
+| `VITE_DEMO` | Tidak | Isi `1` untuk memaksa mode demo lokal (dev). Build produksi menolak mode demo kecuali `ALLOW_DEMO_BUILD=1` di-set sengaja. |
 
 ### Scripts
 
@@ -63,7 +63,10 @@ Tanpa `.env.local` (atau dengan `VITE_DEMO=1`), aplikasi berjalan di **mode demo
 | `npm run dev` | Vite dev server |
 | `npm run build` | Build produksi ke `dist/` |
 | `npm run preview` | Menyajikan hasil build di `http://localhost:4173` |
+| `npm run test:unit` | Test unit helper murni (parser URL, tanggal WIB, deskripsi) |
+| `npm run test:security` | Cek aturan akses database/RLS terhadap Supabase (membuat lalu menghapus 2 proyek sementara) |
 | `npm run test:e2e` | Smoke test Playwright end-to-end (lihat di bawah) |
+| `npm run cleanup:e2e` | Hapus proyek sisa test berjudul `E2E ...` dan file storage-nya |
 | `npm run seed:build` | Regenerasi `supabase/seed.sql` + `src/data/demo-seed.json` dari `seed/data.json` |
 | `python3 scripts/gen_videos.py` | Regenerasi klip walkthrough seed di `public/videos/` (butuh `rsvg-convert` + `ffmpeg`) |
 
@@ -78,6 +81,9 @@ Project demo yang dipakai: `mzmgngaabsowswwvgbdr` (sudah termigrasi + ter-seed).
    - `supabase/migrations/000003_admin_storage_cleanup.sql` — izin admin menghapus file storage proyek mana pun.
    - `supabase/migrations/000004_prd_alignment.sql` — pembersihan idempoten untuk project yang sempat menjalankan draf awal (menghapus kolom non-PRD `projects.drive_url` dan `profiles.updated_at`). Project baru tetap aman menjalankannya.
    - `supabase/migrations/000005_catalog_index.sql` — partial index `projects_catalog_approved_idx (created_at desc) where review_status = 'approved'` untuk katalog publik.
+   - `supabase/migrations/000006_catalog_rpc.sql` — RPC `get_public_catalog(...)`: pencarian, filter, urutan, dan paginasi katalog dijalankan di Postgres (browser hanya mengunduh satu halaman kartu).
+   - `supabase/migrations/000007_storage_quota.sql` — trigger kuota upload: gambar 25 MB/akun (150 MB total), video 250 MB/akun (800 MB total); profil (NIM) wajib lengkap sebelum upload langsung.
+   - `supabase/migrations/000008_public_profiles_rpc.sql` — mengganti view `public_profiles` (security definer) dengan RPC `get_public_profiles(uuid[])` yang hanya mengembalikan `id`, `display_name`, `avatar_url`.
    
    Project demo `mzmgngaabsowswwvgbdr` sudah menerapkan seluruh migrasi di atas (ditambah fix `profiles_updated_at_fix` saat pengembangan); skema akhirnya sama dengan PRD §8.
 3. Seed konten demo: jalankan `supabase/seed.sql` (idempoten).
@@ -90,16 +96,16 @@ Project demo yang dipakai: `mzmgngaabsowswwvgbdr` (sudah termigrasi + ter-seed).
 
 Admin ditentukan oleh email JWT yang cocok dengan `private.app_settings` (`key = 'admin_email'`, default `admin@binus.ac.id`). Fungsi `public.is_admin()` dipakai oleh policy RLS `projects`, `moderation_logs`, dan storage, sehingga aplikasi static tidak memerlukan service-role key di browser.
 
-Untuk mengganti admin tanpa mengubah kode: perbarui `private.app_settings` dan `ADMIN_EMAIL` di environment build (`.env.local` atau shell) bersamaan, lalu jalankan `npm run deploy:pages`.
+Untuk mengganti admin di mode live cukup perbarui `private.app_settings` (`key = 'admin_email'`); UI membaca peran dari RPC `is_admin()` saat login, jadi tidak perlu build ulang. `ADMIN_EMAIL` hanya dipakai untuk mode demo lokal/fallback.
 
 ### Buckets
 
 | Bucket | Akses | Batas aplikasi | Batas bucket |
 |---|---|---|---|
-| `project-images` | public read | JPG/PNG/WebP, maks 5 MB | 5 MB, MIME JPG/PNG/WebP |
-| `project-videos` | public read | MP4/WebM, maks 100 MB | 100 MB, MIME MP4/WebM |
+| `project-images` | public read | JPG/PNG/WebP, maks 5 MB; kuota 25 MB/akun, 150 MB total | 5 MB, MIME JPG/PNG/WebP |
+| `project-videos` | public read | MP4/WebM, maks 100 MB; kuota 250 MB/akun, 800 MB total | 100 MB, MIME MP4/WebM |
 
-Objek disimpan di `<auth.uid()>/thumbnails/...`, `<auth.uid()>/screenshots/...`, `<auth.uid()>/videos/...`.
+Objek disimpan di `<auth.uid()>/thumbnails/...`, `<auth.uid()>/screenshots/...`, `<auth.uid()>/videos/...`. File baru diunggah **saat tombol simpan/kirim ditekan** (bukan saat dipilih), dan otomatis di-rollback jika unggahan atau penulisan database gagal. Trigger `enforce_storage_upload_quota` menolak upload langsung lewat API jika kuota habis atau profil belum lengkap.
 
 ## Rute
 
@@ -117,29 +123,34 @@ Objek disimpan di `<auth.uid()>/thumbnails/...`, `<auth.uid()>/screenshots/...`,
 
 ## End-to-end test
 
-Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube click-to-play facade + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 62 assertion; mode demo lulus 61 assertion (unggahan video dinonaktifkan di demo).
+Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube click-to-play facade + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 63 assertion; mode demo lulus 62 assertion (unggahan video dinonaktifkan di demo).
 
 ```bash
-# 1. Produksi GitHub Pages (live Supabase)
-BASE=https://creaxide.github.io/project-showcase npm run test:e2e
+# Test unit + aturan akses database (live)
+npm run test:unit
+npm run test:security
 
-# 2. Build lokal dengan base path GitHub Pages
+# Build lokal dengan base path GitHub Pages (default BASE test menunjuk ke sini)
 npm run build                         # default base: /project-showcase/
 npm run preview -- --port 4173        # http://localhost:4173/project-showcase/
-BASE=http://127.0.0.1:4173/project-showcase npm run test:e2e
+npm run test:e2e
 
-# 3. Dev server (base "/" agar URL lokal tetap sederhana)
+# Dev server (base "/" agar URL lokal tetap sederhana)
 npm run dev -- --port 4173
 BASE=http://127.0.0.1:4173 npm run test:e2e
 
-# 4. Mode demo lokal tanpa Supabase
+# Mode demo lokal tanpa Supabase
 VITE_DEMO=1 npm run dev -- --port 4174
 BASE=http://127.0.0.1:4174 npm run test:e2e
+
+# Opsional: uji produksi secara eksplisit, lalu bersihkan jika terputus
+BASE=https://creaxide.github.io/project-showcase npm run test:e2e
+npm run cleanup:e2e
 ```
 
-Test memakai `/usr/bin/chromium` secara default; override dengan `CHROME_PATH=/path/to/chrome`. Jika memakai dev server Vite kedua di project yang sama, tambahkan `--bypass-lock`.
+Test memakai `/usr/bin/chromium` secara default; override dengan `CHROME_PATH=/path/to/chrome`. Jika memakai dev server Vite kedua di project yang sama, tambahkan `--bypass-lock`. `npm run cleanup:e2e` menghapus semua proyek berjudul `E2E ...` beserta file storage-nya memakai akun admin dari `.env.local`.
 
-`npm run build` memakai `base: /project-showcase/` (default GitHub Pages project site). Untuk root domain/custom domain, jalankan `BASE_PATH=/ npm run build`. Dev server selalu memakai `/` kecuali `BASE_PATH` di-set.
+`npm run build` memakai `base: /project-showcase/` (default GitHub Pages project site). Untuk root domain/custom domain, jalankan `BASE_PATH=/ npm run build`. Build produksi menolak berjalan tanpa `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (kecuali `ALLOW_DEMO_BUILD=1` untuk demo yang disengaja). Dev server selalu memakai `/` kecuali `BASE_PATH` di-set.
 
 ## Deploy ke GitHub Pages
 
@@ -171,7 +182,7 @@ npm run deploy:pages
 
 **Manual di dashboard Supabase**
 1. **Authentication → URL Configuration:** Site URL `https://creaxide.github.io/project-showcase/`; Redirect URLs wajib memuat `https://creaxide.github.io/project-showcase/login` (konfirmasi email, Google OAuth, reset kata sandi) dan `http://localhost:5173/login` untuk lokal.
-2. **Authentication → Providers → Google:** provider Google saat ini **belum aktif** (`external.google = false`). Isi Client ID/Secret agar tombol “Masuk dengan Google” berfungsi penuh. Sebelum itu tombol mendeteksi status provider dan menampilkan pesan inline yang jelas.
+2. **Authentication → Providers → Google:** provider Google sudah aktif. Pastikan Client ID/Secret berasal dari OAuth Client yang sama di Google Cloud Console.
 3. OAuth callback Google harus diarahkan ke `https://mzmgngaabsowswwvgbdr.supabase.co/auth/v1/callback` (Authorized redirect URI di Google Cloud Console).
 
 > Deploy Vercel sebelumnya tidak lagi dipakai. `vercel.json` dan `.vercel/` sudah dihapus dari project; project Vercel lama dapat dihapus manual di dashboard Vercel.
@@ -187,8 +198,9 @@ src/pages/                  home, project, login, profile, project-form,
 src/ui/                     layout (header), components, toast, modal
 src/lib/                    store (live Supabase + demo), supabase, router,
                             base (GitHub Pages base path), media, format,
-                            icons, dom
+                            icons, dom, project-upload (deferred media)
 scripts/deploy-pages.sh     Build + push dist/ ke branch gh-pages
+scripts/cleanup-e2e.mjs     Hapus proyek sisa test E2E
 src/data/demo-seed.json     Seed untuk mode demo lokal (generated)
 public/thumbs/*.svg         Artwork 10 proyek seed (generated)
 public/videos/*.mp4         Klip walkthrough seed 10 proyek (generated)
@@ -198,6 +210,8 @@ supabase/seed.sql           Seed demo (generated)
 seed/data.json              Sumber data seed
 scripts/                    build_seed.py, gen_thumbs.py, gen_videos.py,
                             deploy-pages.sh
+tests/unit.mjs              Test unit helper murni
+tests/security.mjs          Test aturan akses database/RLS
 tests/e2e.mjs               Smoke test end-to-end
 DESIGN.md                   Token & komponen desain Modern
 ```
@@ -206,12 +220,14 @@ DESIGN.md                   Token & komponen desain Modern
 
 - Edit proyek `approved` oleh pemilik langsung tayang tanpa tinjauan ulang (trade-off PRD).
 - Satu admin berbasis email; belum ada manajemen peran.
-- Unggahan file dilakukan langsung saat dipilih di form; jika pengguna menutup tab sebelum menyimpan/membatalkan, file bisa tertinggal di storage (tombol Batal dan hapus proyek membersihkan file).
+- File baru diunggah saat submit/simpan, bukan saat dipilih; jika upload atau penulisan database gagal, file yang sudah terunggah di-rollback. Kuota storage per akun/total ditegakkan trigger database (gambar 25/150 MB, video 250/800 MB).
 - Video Drive diputar lewat iframe `drive.google.com/file/d/<id>/preview`; link folder ditolak sebagai video dan menampilkan fallback.
 - **GitHub Pages tidak punya rewrite 200 untuk SPA:** direct load URL bersih seperti `/projects/:id` atau `/admin` dilayani lewat `404.html` sehingga konten benar tetap tampil, tetapi status HTTP-nya 404. Navigasi dari dalam aplikasi tetap memakai URL bersih tanpa reload.
 - **YouTube memakai click-to-load facade:** iframe/script YouTube baru dimuat setelah pengunjung menekan tombol Putar Video, sehingga tidak ada request pihak ketiga atau frame hitam saat halaman pertama dibuka.
-- **Katalog publik memakai stale-while-revalidate:** hasil sukses terakhir disimpan di `localStorage` dan langsung dirender, lalu diperbarui dari Supabase di background; jika REST gagal, katalog tersimpan tetap tampil dengan peringatan.
+- **Katalog publik:** query server-side lewat RPC `get_public_catalog` (satu halaman per request) dengan cache `localStorage` per query (stale-while-revalidate). Jika REST gagal, halaman tersimpan tetap tampil dengan peringatan.
 - **Seed bukan proyek nyata:** ilustrasi screenshot dan klip video dibuat khusus untuk demo; tautan GitHub/Live Demo dikosongkan alih-alih memakai URL placeholder.
-- `public_profiles` sengaja berupa view `security definer` yang hanya mengekspos `id`, `display_name`, `avatar_url` (tanpa email) agar kartu publik bisa menampilkan nama pengirim tanpa membuka tabel `profiles`.
-- Google OAuth dan reset kata sandi memerlukan konfigurasi Redirect URL di dashboard Supabase. Provider Google belum diaktifkan di project demo saat ini; tombol dan alur kodenya sudah siap.
+- **Riwayat moderasi:** halaman admin memuat 100 log per halaman dan menyediakan tombol “Muat log lebih lama” sampai total log habis; tidak ada lagi pemotongan diam-diam di 200 baris.
+- **Zona waktu:** semua tanggal dan batas bulan ditampilkan dalam Asia/Jakarta (WIB).
+- **Login:** checkbox “Ingat saya” memilih `localStorage` (dicentang) atau `sessionStorage` (tidak dicentang). Google OAuth dan reset kata sandi memerlukan konfigurasi Redirect URL di dashboard Supabase.
+- **Peran admin:** UI membaca RPC `is_admin()` dari database; `ADMIN_EMAIL` hanya untuk mode demo lokal/fallback.
 - Halaman admin memakai `/admin` (antrean tinjauan) dan `/admin/projects` (semua proyek + riwayat moderasi) sesuai pemisahan flow pada desain Modern.

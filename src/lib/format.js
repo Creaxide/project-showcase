@@ -31,10 +31,29 @@ function toDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+const APP_TIME_ZONE = "Asia/Jakarta";
+
+function jakartaDateParts(d) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: APP_TIME_ZONE,
+  }).formatToParts(d);
+  const get = (type) => parts.find((p) => p.type === type)?.value || "";
+  return { day: Number(get("day")), month: Number(get("month")), year: Number(get("year")) };
+}
+
+/** All displayed calendar dates use one time zone (Asia/Jakarta / WIB). */
 export function formatDate(value) {
   const d = toDate(value);
   if (!d) return "—";
-  return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  try {
+    const { day, month, year } = jakartaDateParts(d);
+    return `${day} ${MONTHS_SHORT[month - 1]} ${year}`;
+  } catch {
+    return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  }
 }
 
 export function formatDateTime(value) {
@@ -48,13 +67,25 @@ export function formatDateTime(value) {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
-      timeZone: "Asia/Jakarta",
+      timeZone: APP_TIME_ZONE,
     }).formatToParts(d);
     const get = (type) => parts.find((p) => p.type === type)?.value || "";
     const month = get("month").replace(".", "");
     return `${get("day")} ${month} ${get("year")} ${get("hour")}:${get("minute")}`;
   } catch {
     return formatDate(d);
+  }
+}
+
+/** ISO timestamp for 00:00 WIB on the first day of the current month. */
+export function jakartaMonthStartIso(now = new Date()) {
+  try {
+    const { year, month } = jakartaDateParts(now);
+    const mm = String(month).padStart(2, "0");
+    return new Date(`${year}-${mm}-01T00:00:00+07:00`).toISOString();
+  } catch {
+    const d = now instanceof Date ? now : new Date(now);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 7 * 60 * 60 * 1000).toISOString();
   }
 }
 

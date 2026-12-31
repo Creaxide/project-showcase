@@ -1,13 +1,13 @@
 import { h, clear } from "../lib/dom";
 import { icon } from "../lib/icons";
-import { isAdmin, isProfileComplete, store, humanizeError, projectThumbnail } from "../lib/store";
+import { isAdmin, isProfileComplete, store, humanizeError } from "../lib/store";
+import { uploadProjectMedia } from "../lib/project-upload";
 import {
   driveImageUrl,
   isHttpUrl,
   normalizeDriveLink,
   parseDriveLink,
   parseYouTubeId,
-  youtubeEmbedUrl,
 } from "../lib/media";
 import {
   badge,
@@ -40,10 +40,6 @@ function drivePreviewFromRaw(raw, kind = "file") {
   const parsed = parseDriveLink(raw);
   if (!parsed || parsed.kind !== kind) return "";
   return driveImageUrl(raw);
-}
-
-function uploadErrorMessage(error, fallback) {
-  return humanizeError(error, fallback);
 }
 
 export function renderProjectForm(ctx, { mode = "create" } = {}) {
@@ -137,22 +133,24 @@ function buildForm(ctx, { mode, project }) {
     demo_url: project?.demo_url || "",
     videoUrl: initialVideoUrl,
     videoPath: project?.video_path || null,
+    videoFile: null,
+    videoPreview: "",
     thumbSource: project?.thumbnail_path ? "upload" : project?.drive_thumbnail_url ? "drive" : "upload",
     thumbPath: project?.thumbnail_path || null,
+    thumbFile: null,
     thumbDriveRaw: project?.drive_thumbnail_url || "",
     thumbPreview: project?.thumbnail_path
       ? store.resolveImage(project.thumbnail_path)
       : project?.drive_thumbnail_url
         ? driveImageUrl(project.drive_thumbnail_url)
         : "",
+    // "new" items hold a File until submit, so nothing is uploaded before save.
     screenshots: [
       ...(project?.screenshot_paths || []).map((ref) => ({ kind: "upload", ref, preview: store.resolveImage(ref) })),
       ...(project?.drive_screenshot_urls || []).map((ref) => ({ kind: "drive", ref, preview: driveImageUrl(ref) })),
     ],
-    pendingUploads: 0,
     removedImages: [],
     removedVideos: [],
-    newUploads: new Set(),
   };
   const MAX_SCREENSHOTS = 4;
 
@@ -258,16 +256,27 @@ function buildForm(ctx, { mode, project }) {
     srcDriveBtn.setAttribute("aria-pressed", String(state.thumbSource === "drive"));
   }
 
+  function releasePreview(url) {
+    if (!url || !url.startsWith("blob:")) return;
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+  }
+
   function activeThumbPreview() {
-    if (state.thumbSource === "upload") return state.thumbPath ? state.thumbPreview : "";
+    if (state.thumbSource === "upload") return state.thumbPath || state.thumbFile ? state.thumbPreview : "";
     return state.thumbDriveRaw.trim() ? driveImageUrl(state.thumbDriveRaw) : "";
   }
 
   function clearThumbSource() {
-    // Switching source discards the other source; existing stored files are only
+    // Switching source discards the local pick. Existing stored files are only
     // deleted after a successful save.
     if (state.thumbPath) state.removedImages.push(state.thumbPath);
+    if (state.thumbFile) releasePreview(state.thumbPreview);
     state.thumbPath = null;
+    state.thumbFile = null;
     state.thumbDriveRaw = "";
     state.thumbPreview = "";
   }
@@ -326,7 +335,7 @@ function buildForm(ctx, { mode, project }) {
     return zone;
   }
 
-  async function handleThumbFile(file) {
+  function handleThumbFile(file) {
     if (!file) return;
     if (!store.imageTypes[file.type]) {
       showError(thumbError, "Format gambar harus JPG, PNG, atau WebP.");
@@ -337,29 +346,15 @@ function buildForm(ctx, { mode, project }) {
       return;
     }
     showError(thumbError, "");
-    const previous = { source: state.thumbSource, path: state.thumbPath, drive: state.thumbDriveRaw, preview: state.thumbPreview };
+    if (state.thumbPath) state.removedImages.push(state.thumbPath);
+    if (state.thumbFile) releasePreview(state.thumbPreview);
     state.thumbSource = "upload";
-    state.thumbPath = "uploading";
+    state.thumbPath = null;
+    state.thumbFile = file;
+    state.thumbDriveRaw = "";
     state.thumbPreview = URL.createObjectURL(file);
-    state.pendingUploads += 1;
     renderThumbArea();
-    try {
-      const path = await store.uploadImage(file, userId, "thumbnails");
-      state.thumbPath = path;
-      state.thumbPreview = store.resolveImage(path);
-      state.thumbDriveRaw = "";
-      state.newUploads.add(path);
-    } catch (error) {
-      state.thumbSource = previous.source;
-      state.thumbPath = previous.path;
-      state.thumbDriveRaw = previous.drive;
-      state.thumbPreview = previous.preview;
-      showError(thumbError, uploadErrorMessage(error, "Gagal mengunggah thumbnail."));
-    } finally {
-      state.pendingUploads -= 1;
-      renderThumbArea();
-      refreshAll();
-    }
+    refreshAll();
   }
 
   thumbFileInput.addEventListener("change", () => {
@@ -417,30 +412,33 @@ function buildForm(ctx, { mode, project }) {
       return;
     }
 
-    // upload source
-    if (state.thumbPath) {
-      const uploading = state.thumbPath === "uploading";
+    // upload source (existing stored path or a local File picked for this save)
+    if (state.thumbPath || state.thumbFile) {
       const box = h("div", { class: "thumb-preview" });
       const img = h("img", { src: state.thumbPreview, alt: "Pratinjau thumbnail proyek" });
       box.append(img);
-      if (uploading) {
-        box.append(
-          h("div", { class: "thumb-preview__overlay" }, h("span", { class: "spinner spinner--light", "aria-hidden": "true" }), h("span", null, "Mengunggah thumbnail…")),
-        );
-      } else {
-        const changeBtn = h("button", { type: "button", class: "btn btn-sm btn-outline" }, "Ganti File");
-        const removeBtn = h("button", { type: "button", class: "btn btn-sm btn-soft-red" }, "Hapus");
-        changeBtn.addEventListener("click", () => thumbFileInput.click());
-        removeBtn.addEventListener("click", () => {
-          if (state.thumbPath && state.thumbPath !== "uploading") state.removedImages.push(state.thumbPath);
-          state.thumbPath = null;
-          state.thumbPreview = "";
-          showError(thumbError, "");
-          renderThumbArea();
-          refreshAll();
-        });
-        box.append(h("div", { class: "thumb-preview__actions" }, h("span", { class: "thumb-preview__badge" }, "Thumbnail 16:10"), changeBtn, removeBtn));
-      }
+      const changeBtn = h("button", { type: "button", class: "btn btn-sm btn-outline" }, "Ganti File");
+      const removeBtn = h("button", { type: "button", class: "btn btn-sm btn-soft-red" }, "Hapus");
+      changeBtn.addEventListener("click", () => thumbFileInput.click());
+      removeBtn.addEventListener("click", () => {
+        if (state.thumbPath) state.removedImages.push(state.thumbPath);
+        if (state.thumbFile) releasePreview(state.thumbPreview);
+        state.thumbPath = null;
+        state.thumbFile = null;
+        state.thumbPreview = "";
+        showError(thumbError, "");
+        renderThumbArea();
+        refreshAll();
+      });
+      box.append(
+        h(
+          "div",
+          { class: "thumb-preview__actions" },
+          h("span", { class: "thumb-preview__badge" }, state.thumbFile ? "Siap diunggah saat disimpan" : "Thumbnail 16:10"),
+          changeBtn,
+          removeBtn,
+        ),
+      );
       thumbArea.append(box);
       return;
     }
@@ -462,7 +460,7 @@ function buildForm(ctx, { mode, project }) {
     select: (file) => handleShotFile(file),
   };
 
-  async function handleShotFile(file) {
+  function handleShotFile(file) {
     if (!file) return;
     if (!store.imageTypes[file.type]) {
       showError(shotError, "Format screenshot harus JPG, PNG, atau WebP.");
@@ -477,25 +475,9 @@ function buildForm(ctx, { mode, project }) {
       return;
     }
     showError(shotError, "");
-    const placeholder = { kind: "uploading", ref: "", preview: URL.createObjectURL(file) };
-    state.screenshots.push(placeholder);
-    state.pendingUploads += 1;
+    state.screenshots.push({ kind: "new", file, preview: URL.createObjectURL(file) });
     renderShots();
     refreshAll();
-    try {
-      const path = await store.uploadImage(file, userId, "screenshots");
-      const idx = state.screenshots.indexOf(placeholder);
-      if (idx >= 0) state.screenshots[idx] = { kind: "upload", ref: path, preview: store.resolveImage(path) };
-      state.newUploads.add(path);
-    } catch (error) {
-      const idx = state.screenshots.indexOf(placeholder);
-      if (idx >= 0) state.screenshots.splice(idx, 1);
-      showError(shotError, uploadErrorMessage(error, "Gagal mengunggah screenshot."));
-    } finally {
-      state.pendingUploads -= 1;
-      renderShots();
-      refreshAll();
-    }
   }
 
   shotFileInput.addEventListener("change", () => {
@@ -555,22 +537,20 @@ function buildForm(ctx, { mode, project }) {
         fallback.hidden = false;
       });
       tile.append(img, fallback);
-      if (item.kind === "uploading") {
-        tile.append(h("div", { class: "shot-slot__loading" }, h("span", { class: "spinner spinner--light", "aria-hidden": "true" })));
-      } else {
-        const remove = h("button", { type: "button", class: "shot-slot__remove", "aria-label": `Hapus screenshot ${i + 1}`, html: icon("x", 14) });
-        remove.addEventListener("click", () => {
-          if (item.kind === "upload") state.removedImages.push(item.ref);
-          state.screenshots.splice(i, 1);
-          renderShots();
-          refreshAll();
-        });
-        tile.append(remove);
-        if (item.kind === "drive") tile.append(h("span", { class: "shot-slot__badge" }, "Drive"));
-      }
+      const remove = h("button", { type: "button", class: "shot-slot__remove", "aria-label": `Hapus screenshot ${i + 1}`, html: icon("x", 14) });
+      remove.addEventListener("click", () => {
+        if (item.kind === "upload") state.removedImages.push(item.ref);
+        if (item.kind === "new") releasePreview(item.preview);
+        state.screenshots.splice(i, 1);
+        renderShots();
+        refreshAll();
+      });
+      tile.append(remove);
+      if (item.kind === "drive") tile.append(h("span", { class: "shot-slot__badge" }, "Drive"));
+      if (item.kind === "new") tile.append(h("span", { class: "shot-slot__badge" }, "Baru"));
       shotsGrid.append(tile);
     }
-    addDriveShotBtn.disabled = state.screenshots.length >= MAX_SCREENSHOTS || state.screenshots.some((s) => s.kind === "uploading");
+    addDriveShotBtn.disabled = state.screenshots.length >= MAX_SCREENSHOTS;
     addDriveShotBtn.classList.toggle("is-disabled", addDriveShotBtn.disabled);
   }
 
@@ -591,7 +571,7 @@ function buildForm(ctx, { mode, project }) {
     select: (file) => handleVideoFile(file),
   };
 
-  async function handleVideoFile(file) {
+  function handleVideoFile(file) {
     if (!file) return;
     if (!store.videoTypes[file.type]) {
       showError(videoError, "Format video harus MP4 atau WebM.");
@@ -602,22 +582,13 @@ function buildForm(ctx, { mode, project }) {
       return;
     }
     showError(videoError, "");
-    state.pendingUploads += 1;
-    state.videoPath = "uploading";
+    if (state.videoPath) state.removedVideos.push(state.videoPath);
+    if (state.videoFile) releasePreview(state.videoPreview);
+    state.videoPath = null;
+    state.videoFile = file;
+    state.videoPreview = URL.createObjectURL(file);
     renderVideoUploadArea();
     refreshAll();
-    try {
-      const path = await store.uploadVideo(file, userId);
-      state.videoPath = path;
-      state.newUploads.add(path);
-    } catch (error) {
-      state.videoPath = null;
-      showError(videoError, uploadErrorMessage(error, "Gagal mengunggah video."));
-    } finally {
-      state.pendingUploads -= 1;
-      renderVideoUploadArea();
-      refreshAll();
-    }
   }
 
   videoFileInput.addEventListener("change", () => {
@@ -628,26 +599,29 @@ function buildForm(ctx, { mode, project }) {
 
   function renderVideoUploadArea() {
     clear(videoUploadArea);
-    if (state.videoPath === "uploading") {
-      videoUploadArea.append(h("div", { class: "uploaded-video" }, h("span", { class: "spinner", "aria-hidden": "true" }), h("span", null, "Mengunggah video showcase…")));
-      return;
-    }
-    if (state.videoPath) {
+    if (state.videoPath || state.videoFile) {
       const replaceBtn = h("button", { type: "button", class: "btn btn-sm btn-outline" }, "Ganti Video");
       const removeBtn = h("button", { type: "button", class: "btn btn-sm btn-soft-red" }, "Hapus Video");
       replaceBtn.addEventListener("click", () => videoFileInput.click());
       removeBtn.addEventListener("click", () => {
         if (state.videoPath) state.removedVideos.push(state.videoPath);
+        if (state.videoFile) releasePreview(state.videoPreview);
         state.videoPath = null;
+        state.videoFile = null;
+        state.videoPreview = "";
         renderVideoUploadArea();
         refreshAll();
       });
+      const title = state.videoFile ? "Video siap diunggah saat proyek disimpan" : "Video showcase terunggah";
+      const detail = state.videoFile
+        ? `${state.videoFile.name} · ${(state.videoFile.size / (1024 * 1024)).toFixed(1)} MB`
+        : "Ditampilkan setelah YouTube dan sebelum Google Drive.";
       videoUploadArea.append(
         h(
           "div",
           { class: "uploaded-video" },
           h("span", { class: "uploaded-video__icon", html: icon("video", 20) }),
-          h("div", { class: "uploaded-video__copy" }, h("strong", null, "Video showcase terunggah"), h("small", null, "Ditampilkan setelah YouTube dan sebelum Google Drive.")),
+          h("div", { class: "uploaded-video__copy" }, h("strong", null, title), h("small", null, detail)),
           h("div", { class: "uploaded-video__actions" }, replaceBtn, removeBtn),
         ),
       );
@@ -861,20 +835,19 @@ function buildForm(ctx, { mode, project }) {
   function checklistState() {
     const titleOk = Boolean(state.title.trim());
     const descOk = Boolean(state.description.trim());
-    const thumbOk = state.thumbSource === "upload" ? Boolean(state.thumbPath) : Boolean(state.thumbDriveRaw.trim() && drivePreviewFromRaw(state.thumbDriveRaw, "file"));
+    const thumbOk = state.thumbSource === "upload" ? Boolean(state.thumbPath || state.thumbFile) : Boolean(state.thumbDriveRaw.trim() && drivePreviewFromRaw(state.thumbDriveRaw, "file"));
     const videoInfo = videoUrlInfo(state.videoUrl);
+    const hasVideo = Boolean(state.videoPath || state.videoFile) || videoInfo.kind === "youtube" || videoInfo.kind === "drive";
     const linkOk = Boolean(
       (state.demo_url.trim() && isHttpUrl(normalizeUrl(state.demo_url))) ||
         (state.github_url.trim() && isHttpUrl(normalizeUrl(state.github_url))) ||
-        videoInfo.kind === "youtube" ||
-        videoInfo.kind === "drive" ||
-        state.videoPath,
+        hasVideo,
     );
     return [
       { label: "Judul, deskripsi, kategori & status", done: titleOk && descOk && Boolean(state.category) && Boolean(state.project_status) },
       { label: "Tautan demo/video dapat dibuka", done: linkOk },
       { label: "Thumbnail 16:10 (wajib tersedia)", done: thumbOk },
-      { label: "Video showcase (opsional)", done: Boolean(state.videoPath) || videoInfo.kind === "youtube" || videoInfo.kind === "drive" },
+      { label: "Video showcase (opsional)", done: hasVideo },
     ];
   }
 
@@ -1106,12 +1079,12 @@ function buildForm(ctx, { mode, project }) {
   });
 
   cancelBtn.addEventListener("click", () => {
-    // Best-effort cleanup of files uploaded during this unsaved session.
-    Array.from(state.newUploads).forEach((ref) => {
-      if (ref === state.thumbPath) return;
-      if (state.screenshots.some((item) => item.ref === ref)) return;
-      if (ref === state.videoPath) return;
-      store.removeStorageObject(ref.endsWith(".mp4") || ref.endsWith(".webm") ? "video" : "image", ref);
+    // New files are only kept as local File objects until submit, so leaving
+    // the form cannot orphan anything in Supabase Storage.
+    releasePreview(state.thumbFile ? state.thumbPreview : "");
+    releasePreview(state.videoPreview);
+    state.screenshots.forEach((item) => {
+      if (item.kind === "new") releasePreview(item.preview);
     });
     ctx.navigate("/dashboard");
   });
@@ -1129,18 +1102,13 @@ function buildForm(ctx, { mode, project }) {
     if (!state.description.trim()) fail(descError, "Deskripsi proyek wajib diisi.", descInput);
     else if (state.description.trim().length > 5000) fail(descError, "Deskripsi proyek maksimal 5000 karakter.", descInput);
 
-    const thumbOk = state.thumbSource === "upload" ? Boolean(state.thumbPath && state.thumbPath !== "uploading") : Boolean(state.thumbDriveRaw.trim() && parseDriveLink(state.thumbDriveRaw)?.kind === "file");
+    const thumbOk = state.thumbSource === "upload" ? Boolean(state.thumbPath || state.thumbFile) : Boolean(state.thumbDriveRaw.trim() && parseDriveLink(state.thumbDriveRaw)?.kind === "file");
     if (!thumbOk) {
       fail(
         thumbError,
         state.thumbSource === "upload" ? "Thumbnail utama wajib diunggah (JPG/PNG/WebP, maks 5 MB)." : "Masukkan link file Google Drive yang valid untuk thumbnail.",
         state.thumbSource === "upload" ? thumbFileInput : null,
       );
-    }
-
-    if (state.pendingUploads > 0) {
-      setFormAlert("Tunggu hingga semua unggahan selesai sebelum mengirim proyek.");
-      return false;
     }
 
     const githubUrl = normalizeUrl(state.github_url);
@@ -1170,7 +1138,7 @@ function buildForm(ctx, { mode, project }) {
     if (!validated) return;
     const { githubUrl, demoUrl, videoInfo } = validated;
 
-    const payload = {
+    const basePayload = {
       title: state.title.trim(),
       description: state.description.trim(),
       category: state.category,
@@ -1181,18 +1149,28 @@ function buildForm(ctx, { mode, project }) {
       demo_url: demoUrl,
       youtube_url: videoInfo.kind === "youtube" ? state.videoUrl.trim() : null,
       drive_video_url: videoInfo.kind === "drive" ? normalizeDriveLink(state.videoUrl) : null,
-      video_path: state.videoPath || null,
-      thumbnail_path: state.thumbSource === "upload" ? state.thumbPath : null,
-      drive_thumbnail_url: state.thumbSource === "drive" ? normalizeDriveLink(state.thumbDriveRaw) : null,
-      screenshot_paths: state.screenshots.filter((item) => item.kind === "upload").map((item) => item.ref),
-      drive_screenshot_urls: state.screenshots.filter((item) => item.kind === "drive").map((item) => item.ref),
     };
 
     setButtonLoading(submitBtn, true, isEdit ? "Menyimpan perubahan…" : "Mengirim proyek…");
     try {
+      // Upload new media only now, immediately before the database write.
+      // If any upload or the write fails, newly uploaded files are rolled back.
+      const media = await uploadProjectMedia(state, userId);
+      const payload = { ...basePayload, ...media.fields };
+      try {
+        if (isEdit) {
+          const resubmit = project.review_status === "rejected";
+          await store.updateProject(project.id, payload, ctx.session, { resubmit });
+        } else {
+          await store.createProject(payload, ctx.session);
+        }
+      } catch (writeError) {
+        await media.rollback();
+        throw writeError;
+      }
+
       if (isEdit) {
         const resubmit = project.review_status === "rejected";
-        await store.updateProject(project.id, payload, ctx.session, { resubmit });
         await Promise.all(state.removedImages.map((ref) => store.removeStorageObject("image", ref)));
         await Promise.all(state.removedVideos.map((ref) => store.removeStorageObject("video", ref)));
         toast(
@@ -1204,7 +1182,6 @@ function buildForm(ctx, { mode, project }) {
           "success",
         );
       } else {
-        await store.createProject(payload, ctx.session);
         toast("Proyek berhasil dikirim dan sedang menunggu tinjauan admin.", "success");
       }
       ctx.navigate("/dashboard", { replace: true });

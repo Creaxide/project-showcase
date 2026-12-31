@@ -8,28 +8,46 @@ const PAGE_SIZE = 6;
 const CATEGORIES = ["all", "game", "website", "app", "other"];
 const STATUSES = ["all", "completed", "in_progress"];
 const SORTS = ["newest", "oldest", "title"];
-const CATALOG_CACHE_KEY = "ps_catalog_cache_v1";
+const CATALOG_CACHE_KEY = "ps_catalog_cache_v2";
 
-function readCatalogCache() {
+function readCatalogCache(expectedKey) {
   try {
     const raw = localStorage.getItem(CATALOG_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const projects = parsed?.projects;
-    if (!Array.isArray(projects) || !projects.length) return null;
-    const valid = projects.every((p) => p && typeof p.id === "string" && typeof p.title === "string" && p.review_status === "approved");
-    return valid ? projects : null;
+    if (!parsed || parsed.key !== expectedKey) return null;
+    const data = parsed.data;
+    if (!data || !Array.isArray(data.projects)) return null;
+    const validProjects = data.projects.every((p) => p && typeof p.id === "string" && typeof p.title === "string" && p.review_status === "approved");
+    if (!validProjects || typeof data.total !== "number" || typeof data.totalApproved !== "number") return null;
+    return {
+      projects: data.projects,
+      total: data.total,
+      totalApproved: data.totalApproved,
+      categoryCounts: data.categoryCounts && typeof data.categoryCounts === "object" ? data.categoryCounts : {},
+      tags: Array.isArray(data.tags) ? data.tags : [],
+    };
   } catch {
     return null;
   }
 }
 
-function writeCatalogCache(projects) {
+function writeCatalogCache(key, data) {
   try {
-    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), projects }));
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ key, savedAt: Date.now(), data }));
   } catch {
     // Private mode or full storage: the live catalog still works without a cache.
   }
+}
+
+function normalizeCatalog(result) {
+  return {
+    projects: Array.isArray(result?.projects) ? result.projects : [],
+    total: Number(result?.total) || 0,
+    totalApproved: Number(result?.totalApproved) || 0,
+    categoryCounts: result?.categoryCounts && typeof result.categoryCounts === "object" ? result.categoryCounts : {},
+    tags: Array.isArray(result?.tags) ? result.tags : [],
+  };
 }
 
 export function renderHome(ctx) {
@@ -43,8 +61,12 @@ export function renderHome(ctx) {
     page: Math.max(1, Number.parseInt(query.get("page") || "1", 10) || 1),
   };
 
-  let approved = [];
+  let catalog = normalizeCatalog(null);
+  let catalogReady = false;
   let hasCachedCatalog = false;
+  let requestSeq = 0;
+  let debounce = null;
+  let bannerRequested = false;
 
   const roleBanner = h("div", { class: "home-banner-slot" });
   const listSlot = h("div", { class: "home-list" }, loadingState("Memuat katalog proyek…"));
@@ -114,22 +136,21 @@ export function renderHome(ctx) {
     h("div", { class: "discovery-meta" }, h("span", { class: "discovery-meta__label" }, "Kategori"), categoryRow, countLabel),
   );
 
-  function filterList() {
-    const q = state.q.trim().toLowerCase();
-    const filtered = approved.filter((p) => {
-      if (state.category !== "all" && p.category !== state.category) return false;
-      if (state.status !== "all" && p.project_status !== state.status) return false;
-      if (state.tag && !(p.tech_tags || []).includes(state.tag)) return false;
-      if (!q) return true;
-      const haystack = [p.title, p.description, ...(p.tech_tags || [])].join(" ").toLowerCase();
-      return haystack.includes(q);
-    });
-    return filtered.sort((a, b) => {
-      if (state.sort === "title") return String(a.title).localeCompare(String(b.title), "id");
-      const da = new Date(a.created_at).getTime();
-      const db = new Date(b.created_at).getTime();
-      return state.sort === "oldest" ? da - db : db - da;
-    });
+  function currentParams() {
+    return {
+      search: state.q.trim(),
+      category: state.category,
+      status: state.status,
+      tag: state.tag,
+      sort: state.sort,
+      page: state.page,
+      pageSize: PAGE_SIZE,
+    };
+  }
+
+  function currentQueryKey() {
+    const p = currentParams();
+    return JSON.stringify([p.search, p.category, p.status, p.tag, p.sort, p.page, p.pageSize]);
   }
 
   function syncUrl() {
@@ -146,12 +167,9 @@ export function renderHome(ctx) {
 
   function renderCategoryButtons() {
     clear(categoryRow);
-    const counts = { all: approved.length };
-    CATEGORIES.slice(1).forEach((cat) => {
-      counts[cat] = approved.filter((p) => p.category === cat).length;
-    });
+    const counts = { all: catalog.totalApproved, ...catalog.categoryCounts };
     CATEGORIES.forEach((cat) => {
-      const label = cat === "all" ? `Semua (${counts.all})` : `${cat[0].toUpperCase()}${cat.slice(1)} (${counts[cat]})`;
+      const label = cat === "all" ? `Semua (${counts.all})` : `${cat[0].toUpperCase()}${cat.slice(1)} (${Number(counts[cat]) || 0})`;
       const btn = h(
         "button",
         {
@@ -159,21 +177,22 @@ export function renderHome(ctx) {
           class: `pill ${state.category === cat ? "is-active" : ""}`,
           "aria-pressed": String(state.category === cat),
           onClick: () => {
+            if (state.category === cat) return;
             state.category = cat;
             state.page = 1;
             syncUrl();
             renderCategoryButtons();
-            renderList();
+            loadCatalog();
           },
         },
-        cat === "all" ? `Semua (${counts.all})` : label,
+        cat === "all" ? `Semua (${Number(counts.all) || 0})` : label,
       );
       categoryRow.append(btn);
     });
   }
 
   function renderTagOptions() {
-    const tags = Array.from(new Set(approved.flatMap((p) => p.tech_tags || []))).sort((a, b) => a.localeCompare(b, "id"));
+    const tags = catalog.tags;
     clear(tagSelect);
     tagSelect.append(h("option", { value: "" }, "Semua Teknologi"));
     tags.forEach((tag) => tagSelect.append(h("option", { value: tag }, tag)));
@@ -182,59 +201,60 @@ export function renderHome(ctx) {
   }
 
   function renderList() {
-    const filtered = filterList();
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    state.page = Math.min(Math.max(1, state.page), totalPages);
-    const start = (state.page - 1) * PAGE_SIZE;
-    const pageItems = filtered.slice(start, start + PAGE_SIZE);
-    countLabel.textContent = `Menampilkan ${pageItems.length} dari ${approved.length} proyek`;
+    const pageItems = catalog.projects;
+    const totalPages = Math.max(1, Math.ceil(catalog.total / PAGE_SIZE));
+    countLabel.textContent = `Menampilkan ${pageItems.length} dari ${catalog.totalApproved} proyek`;
 
     clear(listSlot);
-    if (!filtered.length) {
+    if (!pageItems.length) {
       listSlot.append(
         emptyState({
           iconName: "search",
-          title: "Tidak ada proyek yang cocok",
-          text: "Coba kata kunci lain atau longgarkan filter kategori, status, dan teknologi.",
-          action: h(
-            "button",
-            {
-              type: "button",
-              class: "btn btn-outline",
-              onClick: () => {
-                state.q = "";
-                state.category = "all";
-                state.status = "all";
-                state.tag = "";
-                state.sort = "newest";
-                state.page = 1;
-                searchInput.value = "";
-                statusSelect.value = "all";
-                tagSelect.value = "";
-                sortSelect.value = "newest";
-                syncUrl();
-                renderCategoryButtons();
-                renderList();
-              },
-            },
-            "Reset Filter",
-          ),
+          title: catalog.totalApproved ? "Tidak ada proyek yang cocok" : "Belum ada proyek terbit",
+          text: catalog.totalApproved
+            ? "Coba kata kunci lain atau longgarkan filter kategori, status, dan teknologi."
+            : "Proyek yang disetujui admin akan tampil di katalog ini.",
+          action:
+            catalog.totalApproved > 0
+              ? h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "btn btn-outline",
+                    onClick: () => {
+                      state.q = "";
+                      state.category = "all";
+                      state.status = "all";
+                      state.tag = "";
+                      state.sort = "newest";
+                      state.page = 1;
+                      searchInput.value = "";
+                      statusSelect.value = "all";
+                      tagSelect.value = "";
+                      sortSelect.value = "newest";
+                      syncUrl();
+                      loadCatalog();
+                    },
+                  },
+                  "Reset Filter",
+                )
+              : null,
         }),
       );
       clear(paginationSlot);
       return;
     }
 
-    const grid = h("div", { class: "project-grid" }, pageItems.map((project) => projectCard(project)));
-    listSlot.append(grid);
+    listSlot.append(h("div", { class: "project-grid" }, pageItems.map((project) => projectCard(project))));
 
     clear(paginationSlot);
     if (totalPages > 1) {
       const go = (page) => {
-        state.page = Math.min(Math.max(1, page), totalPages);
+        const target = Math.min(Math.max(1, page), totalPages);
+        if (target === state.page) return;
+        state.page = target;
         syncUrl();
-        renderList();
-        listSlot.scrollIntoView({ behavior: "smooth", block: "start" });
+        loadCatalog({ scrollToList: true });
       };
       const nav = h("nav", { class: "pagination", "aria-label": "Navigasi halaman katalog" });
       nav.append(
@@ -256,34 +276,89 @@ export function renderHome(ctx) {
     }
   }
 
+  function renderAll() {
+    renderTagOptions();
+    renderCategoryButtons();
+    renderList();
+  }
+
+  function requestBanner() {
+    if (bannerRequested || !ctx.session) return;
+    bannerRequested = true;
+    loadBanner();
+  }
+
+  async function loadCatalog({ initial = false, scrollToList = false } = {}) {
+    const seq = ++requestSeq;
+    const key = currentQueryKey();
+    try {
+      const result = await store.getPublicCatalog(currentParams());
+      if (seq !== requestSeq) return;
+      catalog = normalizeCatalog(result);
+      catalogReady = true;
+      hasCachedCatalog = false;
+      writeCatalogCache(key, catalog);
+      const totalPages = Math.max(1, Math.ceil(catalog.total / PAGE_SIZE));
+      if (state.page > totalPages) {
+        state.page = totalPages;
+        syncUrl();
+        loadCatalog({ scrollToList });
+        return;
+      }
+      renderAll();
+      requestBanner();
+      if (scrollToList) listSlot.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      if (seq !== requestSeq) return;
+      if (initial && hasCachedCatalog) {
+        hasCachedCatalog = false;
+        toast("Menampilkan katalog tersimpan; gagal memperbarui data terbaru.", "warning", 6000);
+        return;
+      }
+      if (catalogReady) {
+        toast("Gagal memperbarui katalog; menampilkan data sebelumnya.", "warning", 6000);
+        return;
+      }
+      clear(listSlot);
+      listSlot.append(
+        emptyState({
+          iconName: "alert",
+          title: "Gagal memuat katalog",
+          text: error?.message || "Periksa koneksi lalu muat ulang halaman.",
+          action: h("button", { type: "button", class: "btn btn-primary", onClick: () => loadCatalog({ initial: true }) }, "Coba Lagi"),
+        }),
+      );
+      paginationSlot.replaceChildren();
+    }
+  }
+
   // Events
-  let debounce = null;
   searchInput.addEventListener("input", () => {
     state.q = searchInput.value;
     state.page = 1;
     window.clearTimeout(debounce);
     debounce = window.setTimeout(() => {
       syncUrl();
-      renderList();
-    }, 180);
+      loadCatalog();
+    }, 220);
   });
   statusSelect.addEventListener("change", () => {
     state.status = statusSelect.value;
     state.page = 1;
     syncUrl();
-    renderList();
+    loadCatalog();
   });
   tagSelect.addEventListener("change", () => {
     state.tag = tagSelect.value;
     state.page = 1;
     syncUrl();
-    renderList();
+    loadCatalog();
   });
   sortSelect.addEventListener("change", () => {
     state.sort = sortSelect.value;
     state.page = 1;
     syncUrl();
-    renderList();
+    loadCatalog();
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -291,7 +366,7 @@ export function renderHome(ctx) {
     state.q = searchInput.value;
     state.page = 1;
     syncUrl();
-    renderList();
+    loadCatalog();
   });
 
   const root = h(
@@ -397,44 +472,16 @@ export function renderHome(ctx) {
     }
   }
 
-  async function load() {
-    try {
-      approved = await store.listApprovedProjects();
-      hasCachedCatalog = false;
-      writeCatalogCache(approved);
-      renderTagOptions();
-      renderCategoryButtons();
-      renderList();
-      loadBanner();
-    } catch (error) {
-      if (hasCachedCatalog) {
-        // Stale-while-revalidate: keep showing the last known public catalog.
-        toast("Menampilkan katalog tersimpan; gagal memperbarui data terbaru.", "warning", 6000);
-        return;
-      }
-      clear(listSlot);
-      listSlot.append(
-        emptyState({
-          iconName: "alert",
-          title: "Gagal memuat katalog",
-          text: error?.message || "Periksa koneksi lalu muat ulang halaman.",
-          action: h("button", { type: "button", class: "btn btn-primary", onClick: () => load() }, "Coba Lagi"),
-        }),
-      );
-      paginationSlot.replaceChildren();
-    }
-  }
-
-  // Render the last successful public catalog immediately, then refresh from
-  // Supabase in the background so first paint never blocks on the REST call.
-  const cachedCatalog = readCatalogCache();
-  if (cachedCatalog) {
-    approved = cachedCatalog;
+  // Paint the last cached response for this exact query immediately, then
+  // refresh that page from Postgres in the background.
+  const cached = readCatalogCache(currentQueryKey());
+  if (cached) {
+    catalog = cached;
+    catalogReady = true;
     hasCachedCatalog = true;
-    renderTagOptions();
-    renderCategoryButtons();
-    renderList();
+    renderAll();
+    requestBanner();
   }
-  load();
+  loadCatalog({ initial: true });
   return root;
 }

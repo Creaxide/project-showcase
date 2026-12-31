@@ -190,17 +190,6 @@ export function loadingState(text = "Memuat data…") {
   );
 }
 
-export function noticeBox(tone, title, text, action = null) {
-  const iconName = tone === "danger" || tone === "warning" ? "alert" : tone === "success" ? "check" : "info";
-  return h(
-    "div",
-    { class: `notice notice--${tone}` },
-    h("span", { class: "notice__icon", html: icon(iconName, 18) }),
-    h("div", { class: "notice__body" }, title ? h("strong", { class: "notice__title" }, title) : null, h("p", { class: "notice__text" }, text)),
-    action,
-  );
-}
-
 export function formField({ id, label, hint = "", errorEl = null, required = false, control }) {
   return h(
     "div",

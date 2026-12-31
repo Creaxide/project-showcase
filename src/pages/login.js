@@ -1,7 +1,7 @@
 import { h, clear } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { isAdmin, isProfileComplete, store, humanizeError } from "../lib/store";
-import { motif, showError, setButtonLoading, loadingState } from "../ui/components";
+import { motif, setButtonLoading, loadingState } from "../ui/components";
 import { toast } from "../ui/toast";
 import { promptDialog } from "../ui/modal";
 
@@ -212,7 +212,7 @@ export function renderLogin(ctx) {
       }
       setButtonLoading(submit, true, "Memeriksa akun…");
       try {
-        const session = await store.signIn(emailValue, passwordValue);
+        const session = await store.signIn(emailValue, passwordValue, { remember: remember.checked });
         if (!session) throw new Error("Sesi tidak dapat dibuat.");
         toast(`Selamat datang kembali, ${session.profile?.display_name || session.user.email}.`, "success");
         finishLogin(session);
@@ -235,7 +235,7 @@ export function renderLogin(ctx) {
           setAlert(alert, "Masuk dengan Google belum diaktifkan di server. Gunakan email dan kata sandi terlebih dahulu.");
           return;
         }
-        await store.signInWithGoogle();
+        await store.signInWithGoogle({ remember: remember.checked });
       } catch (error) {
         setAlert(alert, humanizeError(error, "Gagal memulai login Google."));
       }

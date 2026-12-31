@@ -1,5 +1,5 @@
 import demoSeed from "../data/demo-seed.json";
-import { ADMIN_EMAIL, SUPABASE_ANON_KEY, SUPABASE_URL, isLive, supabase } from "./supabase";
+import { ADMIN_EMAIL, SUPABASE_ANON_KEY, SUPABASE_URL, configureAuthPersistence, isLive, supabase } from "./supabase";
 import { appUrl } from "./base";
 import { driveImageUrl, driveVideoPreviewUrl, youtubeEmbedUrl } from "./media";
 
@@ -51,6 +51,15 @@ export function humanizeError(error, fallback = "Terjadi kesalahan. Coba lagi.")
   if (lower.includes("mime type") || lower.includes("invalid mime")) {
     return "Format file tidak didukung.";
   }
+  if (lower.includes("complete your student profile")) {
+    return "Lengkapi profil mahasiswa (Nama Lengkap dan NIM) sebelum mengunggah file.";
+  }
+  if (lower.includes("storage quota")) {
+    return "Batas penyimpanan tercapai. Hapus file dari proyek lain atau gunakan tautan YouTube/Google Drive.";
+  }
+  if (lower.includes("database error") && lower.includes("p0001")) {
+    return "Unggahan ditolak. Pastikan profil sudah lengkap dan batas penyimpanan belum tercapai; atau gunakan tautan YouTube/Google Drive.";
+  }
   return raw.length > 220 ? fallback : raw;
 }
 
@@ -64,7 +73,9 @@ export function roleForEmail(email) {
 }
 
 export function isAdmin(session) {
-  return Boolean(session?.user?.email) && roleForEmail(session.user.email) === "admin";
+  // Live mode sets user.role from the database is_admin() RPC; demo mode sets
+  // it from the local ADMIN_EMAIL value. UI and RLS therefore always agree.
+  return session?.user?.role === "admin";
 }
 
 export function isProfileComplete(session) {
@@ -78,9 +89,71 @@ export function isProfileComplete(session) {
 // ---------------------------------------------------------------------------
 const DEMO_DB_KEY = "ps_demo_db_v2";
 const DEMO_USER_KEY = "ps_demo_user_v2";
+const DEMO_REMEMBER_KEY = "ps_demo_remember_v2";
+const PROFILE_CACHE_PREFIX = "ps_profile_cache_v1_";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
+}
+
+function setDemoSession(userId, remember = true) {
+  try {
+    const persistent = remember !== false;
+    localStorage.setItem(DEMO_REMEMBER_KEY, persistent ? "1" : "0");
+    localStorage.removeItem(DEMO_USER_KEY);
+    sessionStorage.removeItem(DEMO_USER_KEY);
+    (persistent ? localStorage : sessionStorage).setItem(DEMO_USER_KEY, userId);
+  } catch {
+    // storage unavailable; demo session lasts for this page only
+  }
+}
+
+function clearDemoSession() {
+  try {
+    localStorage.removeItem(DEMO_USER_KEY);
+    sessionStorage.removeItem(DEMO_USER_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function getDemoUserId() {
+  try {
+    return sessionStorage.getItem(DEMO_USER_KEY) || localStorage.getItem(DEMO_USER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function readCachedProfile(userId) {
+  try {
+    const raw = localStorage.getItem(`${PROFILE_CACHE_PREFIX}${userId}`);
+    if (!raw) return null;
+    const profile = JSON.parse(raw);
+    return profile && profile.id === userId ? profile : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedProfile(profile) {
+  if (!profile?.id) return;
+  try {
+    localStorage.setItem(`${PROFILE_CACHE_PREFIX}${profile.id}`, JSON.stringify(profile));
+  } catch {
+    // ignore quota / privacy mode
+  }
+}
+
+function clearCachedProfiles() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(PROFILE_CACHE_PREFIX)) localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore
+  }
 }
 
 function freshDemoDb() {
@@ -153,12 +226,7 @@ function demoLog(db, project, actorId, actorEmail, action, oldStatus, newStatus,
 
 function demoSession() {
   const db = loadDemoDb();
-  let userId = null;
-  try {
-    userId = localStorage.getItem(DEMO_USER_KEY);
-  } catch {
-    userId = null;
-  }
+  const userId = getDemoUserId();
   if (!userId) return null;
   const profile = db.profiles.find((p) => p.id === userId);
   if (!profile) return null;
@@ -181,7 +249,7 @@ async function liveFetchAuthors(authorIds) {
   const ids = Array.from(new Set((authorIds || []).filter(Boolean)));
   if (!ids.length) return new Map();
   const client = requireLiveClient();
-  const { data, error } = await client.from("public_profiles").select("id, display_name, avatar_url").in("id", ids);
+  const { data, error } = await client.rpc("get_public_profiles", { p_ids: ids });
   if (error) throw new StoreError(humanizeError(error, "Gagal memuat data pengirim."), error);
   return new Map((data || []).map((row) => [row.id, row]));
 }
@@ -199,7 +267,10 @@ async function liveFetchProfile(user) {
   const client = requireLiveClient();
   const { data, error } = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (error) throw new StoreError(humanizeError(error, "Gagal memuat profil."), error);
-  if (data) return data;
+  if (data) {
+    writeCachedProfile(data);
+    return data;
+  }
   // Self-heal if the signup trigger has not created the row yet.
   const fallbackName = user.user_metadata?.display_name || user.user_metadata?.full_name || null;
   const { error: insertError } = await client
@@ -212,6 +283,7 @@ async function liveFetchProfile(user) {
   }
   const { data: created, error: readError } = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (readError) throw new StoreError(humanizeError(readError, "Gagal memuat profil."), readError);
+  if (created) writeCachedProfile(created);
   return created;
 }
 
@@ -233,8 +305,35 @@ export const store = {
     if (error) throw new StoreError(humanizeError(error, "Gagal memeriksa sesi."), error);
     const user = data.session?.user;
     if (!user) return null;
-    const profile = await liveFetchProfile(user);
-    return { user: { id: user.id, email: user.email, role: roleForEmail(user.email) }, profile };
+
+    // Role comes from the database (same is_admin() used by RLS). Fall back to
+    // the build-time email only if the RPC itself cannot be reached.
+    let role = roleForEmail(user.email);
+    try {
+      const { data: adminFlag, error: adminError } = await client.rpc("is_admin");
+      if (!adminError) role = adminFlag === true ? "admin" : "student";
+    } catch {
+      // keep email fallback
+    }
+
+    // A profile request failure must not log the user out. Use the last good
+    // cached profile (or minimal metadata) while the network recovers.
+    let profile = null;
+    try {
+      profile = await liveFetchProfile(user);
+    } catch {
+      profile = readCachedProfile(user.id) || {
+        id: user.id,
+        email: user.email,
+        display_name: user.user_metadata?.display_name || user.user_metadata?.full_name || null,
+        avatar_url: user.user_metadata?.avatar_url || null,
+        nim: null,
+        angkatan: null,
+        github_url: null,
+        linkedin_url: null,
+      };
+    }
+    return { user: { id: user.id, email: user.email, role }, profile };
   },
 
   onAuthChange(callback) {
@@ -252,15 +351,16 @@ export const store = {
     return () => data.subscription.unsubscribe();
   },
 
-  async signIn(email, password) {
+  async signIn(email, password, { remember = true } = {}) {
     if (!isLive) {
       const db = loadDemoDb();
       const user = db.users.find((u) => u.email.toLowerCase() === String(email).trim().toLowerCase());
       if (!user || user.password !== password) throw new StoreError("Email atau kata sandi salah.");
-      localStorage.setItem(DEMO_USER_KEY, user.id);
+      setDemoSession(user.id, remember);
       demoEmitAuth("SIGNED_IN");
       return demoSession();
     }
+    configureAuthPersistence(remember);
     const client = requireLiveClient();
     const { error } = await client.auth.signInWithPassword({ email: String(email).trim(), password });
     if (error) throw new StoreError(humanizeError(error, "Gagal masuk."), error);
@@ -288,10 +388,11 @@ export const store = {
         created_at: new Date().toISOString(),
       });
       saveDemoDb(db);
-      localStorage.setItem(DEMO_USER_KEY, id);
+      setDemoSession(id, true);
       demoEmitAuth("SIGNED_IN");
       return { session: demoSession(), needsConfirmation: false };
     }
+    configureAuthPersistence(true);
     const client = requireLiveClient();
     const { data, error } = await client.auth.signUp({
       email: String(email).trim(),
@@ -323,10 +424,11 @@ export const store = {
     }
   },
 
-  async signInWithGoogle() {
+  async signInWithGoogle({ remember = true } = {}) {
     if (!isLive) {
       throw new StoreError("Login Google memerlukan koneksi Supabase. Di mode demo, gunakan email dan kata sandi.");
     }
+    configureAuthPersistence(remember);
     const client = requireLiveClient();
     const params = new URLSearchParams(window.location.search);
     const next = params.get("next") || "/";
@@ -338,8 +440,9 @@ export const store = {
   },
 
   async signOut() {
+    clearCachedProfiles();
     if (!isLive) {
-      localStorage.removeItem(DEMO_USER_KEY);
+      clearDemoSession();
       demoEmitAuth("SIGNED_OUT");
       return;
     }
@@ -396,23 +499,82 @@ export const store = {
       .select("*")
       .single();
     if (error) throw new StoreError(humanizeError(error, "Gagal menyimpan profil."), error);
+    writeCachedProfile(data);
     return data;
   },
 
-  // ---- projects ----------------------------------------------------------
-  async listApprovedProjects() {
+  // ---- public catalog ----------------------------------------------------
+  /**
+   * Server-side catalog query: search, filters, sort, and pagination all run
+   * in Postgres via get_public_catalog(), so the browser never downloads every
+   * approved project. Returns the card fields, facets, and totals for one page.
+   */
+  async getPublicCatalog({ search = "", category = "all", status = "all", tag = "", sort = "newest", page = 1, pageSize = 6 } = {}) {
+    const safePage = Math.max(1, Number.parseInt(page, 10) || 1);
+    const safeSize = Math.min(50, Math.max(1, Number.parseInt(pageSize, 10) || 6));
+    const safeSort = ["newest", "oldest", "title"].includes(sort) ? sort : "newest";
+    const safeCategory = ["all", "game", "website", "app", "other"].includes(category) ? category : "all";
+    const safeStatus = ["all", "completed", "in_progress"].includes(status) ? status : "all";
+    const q = String(search || "").trim();
+    const tagValue = String(tag || "").trim();
+
     if (!isLive) {
       const db = loadDemoDb();
-      return db.projects.filter((p) => p.review_status === "approved").map((p) => withDemoAuthor(db, p));
+      const approved = db.projects.filter((p) => p.review_status === "approved").map((p) => withDemoAuthor(db, p));
+      const needle = q.toLowerCase();
+      const filtered = approved.filter((p) => {
+        if (safeCategory !== "all" && p.category !== safeCategory) return false;
+        if (safeStatus !== "all" && p.project_status !== safeStatus) return false;
+        if (tagValue && !(p.tech_tags || []).includes(tagValue)) return false;
+        if (!needle) return true;
+        return [p.title, p.description, ...(p.tech_tags || [])].join(" ").toLowerCase().includes(needle);
+      });
+      filtered.sort((a, b) => {
+        if (safeSort === "title") return String(a.title).localeCompare(String(b.title), "id");
+        const da = new Date(a.created_at).getTime();
+        const dbTime = new Date(b.created_at).getTime();
+        return safeSort === "oldest" ? da - dbTime : dbTime - da;
+      });
+      const start = (safePage - 1) * safeSize;
+      const categoryCounts = { game: 0, website: 0, app: 0, other: 0 };
+      approved.forEach((p) => {
+        if (p.category in categoryCounts) categoryCounts[p.category] += 1;
+      });
+      const tags = Array.from(new Set(approved.flatMap((p) => p.tech_tags || []))).sort((a, b) => a.localeCompare(b, "id"));
+      return {
+        projects: filtered.slice(start, start + safeSize),
+        total: filtered.length,
+        totalApproved: approved.length,
+        categoryCounts,
+        tags,
+      };
     }
+
     const client = requireLiveClient();
-    const { data, error } = await client
-      .from("projects")
-      .select("*")
-      .eq("review_status", "approved")
-      .order("created_at", { ascending: false });
+    const { data, error } = await client.rpc("get_public_catalog", {
+      p_search: q,
+      p_category: safeCategory,
+      p_status: safeStatus,
+      p_tag: tagValue,
+      p_sort: safeSort,
+      p_page: safePage,
+      p_page_size: safeSize,
+    });
     if (error) throw new StoreError(humanizeError(error, "Gagal memuat katalog proyek."), error);
-    return liveAttachAuthors(data || []);
+    const result = data && typeof data === "object" ? data : {};
+    const counts = result.category_counts && typeof result.category_counts === "object" ? result.category_counts : {};
+    return {
+      projects: Array.isArray(result.projects) ? result.projects : [],
+      total: Number(result.total) || 0,
+      totalApproved: Number(result.total_approved) || 0,
+      categoryCounts: {
+        game: Number(counts.game) || 0,
+        website: Number(counts.website) || 0,
+        app: Number(counts.app) || 0,
+        other: Number(counts.other) || 0,
+      },
+      tags: Array.isArray(result.tags) ? result.tags : [],
+    };
   },
 
   async getProject(id) {
@@ -570,25 +732,51 @@ export const store = {
     return data;
   },
 
-  async listModerationLogs() {
+  async listModerationLogs({ limit = 100, offset = 0 } = {}) {
+    const safeLimit = Math.min(500, Math.max(1, Number.parseInt(limit, 10) || 100));
+    const safeOffset = Math.max(0, Number.parseInt(offset, 10) || 0);
     if (!isLive) {
       const db = loadDemoDb();
-      return [...db.moderation_logs]
+      const all = [...db.moderation_logs]
         .map((log) => ({
           ...log,
           project_title: log.project_title || db.projects.find((p) => p.id === log.project_id)?.title || "Proyek",
         }))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return { logs: all.slice(safeOffset, safeOffset + safeLimit), total: all.length };
     }
     const client = requireLiveClient();
     const [logsRes, projectsRes] = await Promise.all([
-      client.from("moderation_logs").select("*").order("created_at", { ascending: false }).limit(200),
+      client
+        .from("moderation_logs")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(safeOffset, safeOffset + safeLimit - 1),
       client.from("projects").select("id, title"),
     ]);
     if (logsRes.error) throw new StoreError(humanizeError(logsRes.error, "Gagal memuat riwayat moderasi."), logsRes.error);
     if (projectsRes.error) throw new StoreError(humanizeError(projectsRes.error, "Gagal memuat data proyek."), projectsRes.error);
     const titles = new Map((projectsRes.data || []).map((p) => [p.id, p.title]));
-    return (logsRes.data || []).map((log) => ({ ...log, project_title: titles.get(log.project_id) || "Proyek" }));
+    return {
+      logs: (logsRes.data || []).map((log) => ({ ...log, project_title: titles.get(log.project_id) || "Proyek" })),
+      total: typeof logsRes.count === "number" ? logsRes.count : (logsRes.data || []).length,
+    };
+  },
+
+  async countApprovedSince(isoStart) {
+    if (!isLive) {
+      const db = loadDemoDb();
+      const start = new Date(isoStart).getTime();
+      return db.moderation_logs.filter((log) => log.action === "approved" && new Date(log.created_at).getTime() >= start).length;
+    }
+    const client = requireLiveClient();
+    const { count, error } = await client
+      .from("moderation_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("action", "approved")
+      .gte("created_at", isoStart);
+    if (error) throw new StoreError(humanizeError(error, "Gagal menghitung persetujuan bulan ini."), error);
+    return typeof count === "number" ? count : 0;
   },
 
   // ---- storage / media ---------------------------------------------------

@@ -3,20 +3,22 @@
  * End-to-end smoke test for Project Showcase CSSE.
  *
  * Usage:
- *   npm run dev -- --port 4173        # or npm run preview -- --port 4173
- *   BASE=http://127.0.0.1:4173 npm run test:e2e
+ *   npm run preview -- --port 4173
+ *   BASE=http://127.0.0.1:4173/project-showcase npm run test:e2e
  *
+ * Dev server runs at "/" instead: BASE=http://127.0.0.1:5173 npm run test:e2e
  * Works against live Supabase mode and offline demo mode (VITE_DEMO=1). The
- * test creates a uniquely named project, walks it through
+ * test creates uniquely named projects, walks them through
  * submit → reject → fix/resubmit → approve → public detail → delete, and
- * removes its project at the end.
+ * removes them at the end. Production runs should be explicit and can be
+ * cleaned with `npm run cleanup:e2e` if the test is interrupted.
  */
 import { chromium } from "playwright-core";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 
-const BASE = (process.env.BASE || "http://127.0.0.1:4173").replace(/\/$/, "");
+const BASE = (process.env.BASE || "http://127.0.0.1:4173/project-showcase").replace(/\/$/, "");
 // GitHub Pages project sites live under /<repo>/. Derive the deployed prefix
 // from BASE so the same test works on "/" (dev) and "/project-showcase/" (Pages).
 const BASE_PATHNAME = new URL(`${BASE}/`).pathname.replace(/\/$/, "");
@@ -154,7 +156,7 @@ try {
 
   await page.setInputFiles("#thumb-file", fixture);
   await page.waitForSelector(".thumb-preview img");
-  await page.waitForFunction(() => !document.querySelector(".thumb-preview__overlay"), null, { timeout: 30000 });
+  check((await page.locator(".thumb-preview__overlay").count()) === 0, "thumbnail preview is prepared locally before submit");
 
   // Tech tag
   await page.locator("#tech-editor .edit-chip--add").click();
@@ -409,8 +411,8 @@ try {
   // Video: direct MP4 upload in live mode; Drive link only in demo mode (uploads disabled)
   if (mode === "live") {
     await page.setInputFiles("#video-file", videoFixture);
-    await page.waitForFunction(() => document.querySelector(".uploaded-video")?.textContent.includes("Video showcase terunggah"), null, { timeout: 30000 });
-    check(true, "MP4 video uploads to Supabase Storage");
+    await page.waitForFunction(() => document.querySelector(".uploaded-video")?.textContent.includes("Video siap diunggah"), null, { timeout: 30000 });
+    check(true, "MP4 video is queued for upload on submit");
   }
   await page.fill("#project-video-url", DRIVE_VIDEO_URL);
   await page.waitForFunction(() => document.querySelector(".video-url-hint")?.textContent.includes("Google Drive"));

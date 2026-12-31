@@ -2,7 +2,7 @@ import { h, clear } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { isAdmin, store, humanizeError, projectThumbnail, projectVideo } from "../lib/store";
 import { isHttpUrl } from "../lib/media";
-import { CATEGORY_LABELS, PROJECT_STATUS_LABELS, REVIEW_STATUS_LABELS, formatDate, pad2 } from "../lib/format";
+import { CATEGORY_LABELS, PROJECT_STATUS_LABELS, formatDate, jakartaMonthStartIso } from "../lib/format";
 import { badge, emptyState, loadingState, motif, setButtonLoading, statCard, thumbnail } from "../ui/components";
 import { toast } from "../ui/toast";
 
@@ -22,20 +22,11 @@ export function renderAdminQueue(ctx) {
   const contentSlot = h("div", { class: "admin-content" }, loadingState("Memuat antrean tinjauan…"));
   const state = {
     projects: [],
-    logs: [],
+    monthApproved: 0,
     queue: [],
     selectedId: null,
     reasons: new Map(),
   };
-
-  function monthApprovedCount(logs) {
-    const now = new Date();
-    return logs.filter((log) => {
-      if (log.action !== "approved") return false;
-      const d = new Date(log.created_at);
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-    }).length;
-  }
 
   function selectedProject() {
     return state.queue.find((p) => p.id === state.selectedId) || null;
@@ -49,9 +40,12 @@ export function renderAdminQueue(ctx) {
     clear(contentSlot);
     contentSlot.append(loadingState("Memuat antrean tinjauan…"));
     try {
-      const [projects, logs] = await Promise.all([store.listAllProjects(), store.listModerationLogs().catch(() => [])]);
+      const [projects, monthApproved] = await Promise.all([
+        store.listAllProjects(),
+        store.countApprovedSince(jakartaMonthStartIso()).catch(() => 0),
+      ]);
       state.projects = projects;
-      state.logs = logs;
+      state.monthApproved = monthApproved;
       state.queue = projects
         .filter((p) => p.review_status === "pending")
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -197,7 +191,7 @@ export function renderAdminQueue(ctx) {
         state.projects = state.projects.map((p) => (p.id === project.id ? { ...p, ...updated } : p));
         state.queue = state.queue.filter((p) => p.id !== project.id);
         state.reasons.delete(project.id);
-        if (action === "approved") state.logs.push({ action: "approved", created_at: new Date().toISOString() });
+        if (action === "approved") state.monthApproved += 1;
         state.selectedId = state.queue[0]?.id || null;
         if (action === "approved" && ctx.refreshPendingCount) await ctx.refreshPendingCount();
         syncPendingCount();
@@ -253,7 +247,7 @@ export function renderAdminQueue(ctx) {
     const pendingCount = state.queue.length;
     const approvedCount = state.projects.filter((p) => p.review_status === "approved").length;
     const rejectedCount = state.projects.filter((p) => p.review_status === "rejected").length;
-    const monthApproved = monthApprovedCount(state.logs);
+    const monthApproved = state.monthApproved;
 
     const stats = h(
       "div",

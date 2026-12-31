@@ -27,16 +27,28 @@ export function renderAdminProjects(ctx) {
     return h("div", { class: "page" }, loadingState("Akses ditolak. Mengarahkan…"));
   }
 
+  const LOG_PAGE_SIZE = 100;
   const contentSlot = h("div", { class: "admin-content" }, loadingState("Memuat semua proyek & log moderasi…"));
-  const state = { projects: [], logs: [], filter: "all" };
+  const state = { projects: [], logs: [], logsTotal: 0, logsLoading: false, filter: "all" };
+  let queueLink = null;
+
+  function updateQueueLabel(pendingCount = ctx.pendingCount) {
+    if (!queueLink) return;
+    const suffix = Number.isFinite(pendingCount) ? ` (${pendingCount})` : "";
+    queueLink.replaceChildren(h("span", { html: icon("arrowLeft", 16) }), ` Antrean Tinjauan${suffix}`);
+  }
 
   async function load() {
     clear(contentSlot);
     contentSlot.append(loadingState("Memuat semua proyek & log moderasi…"));
     try {
-      const [projects, logs] = await Promise.all([store.listAllProjects(), store.listModerationLogs()]);
+      const [projects, logPage] = await Promise.all([
+        store.listAllProjects(),
+        store.listModerationLogs({ limit: LOG_PAGE_SIZE, offset: 0 }),
+      ]);
       state.projects = projects;
-      state.logs = logs;
+      state.logs = logPage.logs;
+      state.logsTotal = logPage.total;
       ctx.setPendingCount(projects.filter((p) => p.review_status === "pending").length);
       renderContent();
     } catch (error) {
@@ -63,8 +75,10 @@ export function renderAdminProjects(ctx) {
     if (!confirmed) return;
     try {
       await store.deleteProject(project.id);
+      const removedLogs = state.logs.filter((log) => log.project_id === project.id).length;
       state.projects = state.projects.filter((p) => p.id !== project.id);
       state.logs = state.logs.filter((log) => log.project_id !== project.id);
+      state.logsTotal = Math.max(0, state.logsTotal - removedLogs);
       ctx.setPendingCount(state.projects.filter((p) => p.review_status === "pending").length);
       toast(`Proyek "${project.title}" berhasil dihapus permanen.`, "success");
       renderContent();
@@ -157,12 +171,30 @@ export function renderAdminProjects(ctx) {
     return card;
   }
 
+  async function loadMoreLogs() {
+    if (state.logsLoading || state.logs.length >= state.logsTotal) return;
+    state.logsLoading = true;
+    renderContent();
+    try {
+      const page = await store.listModerationLogs({ limit: LOG_PAGE_SIZE, offset: state.logs.length });
+      const seen = new Set(state.logs.map((log) => log.id));
+      state.logs = [...state.logs, ...page.logs.filter((log) => !seen.has(log.id))];
+      state.logsTotal = page.total;
+    } catch (error) {
+      toast(humanizeError(error, "Gagal memuat log lebih lama."), "error");
+    } finally {
+      state.logsLoading = false;
+      renderContent();
+    }
+  }
+
   function buildLogCard() {
     const logs = [...state.logs].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const countText = logs.length < state.logsTotal ? `${logs.length} dari ${state.logsTotal} catatan audit` : `${state.logsTotal} catatan audit`;
     const card = h(
       "section",
       { class: "card admin-table-card" },
-      h("div", { class: "admin-table-card__head" }, h("h2", null, "Riwayat Moderasi"), h("span", { class: "admin-table-card__count" }, `${logs.length} catatan audit`)),
+      h("div", { class: "admin-table-card__head" }, h("h2", null, "Riwayat Moderasi"), h("span", { class: "admin-table-card__count" }, countText)),
       h("div", { class: "admin-table-card__divider" }),
     );
     if (!logs.length) {
@@ -206,6 +238,21 @@ export function renderAdminProjects(ctx) {
         ),
       ),
     );
+    if (logs.length < state.logsTotal) {
+      const remaining = state.logsTotal - logs.length;
+      card.append(
+        h(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-outline btn-sm log-more-btn",
+            disabled: state.logsLoading,
+            onClick: loadMoreLogs,
+          },
+          state.logsLoading ? "Memuat log…" : `Muat ${Math.min(LOG_PAGE_SIZE, remaining)} log lebih lama (${remaining} tersisa)`,
+        ),
+      );
+    }
     return card;
   }
 
@@ -214,11 +261,13 @@ export function renderAdminProjects(ctx) {
     const pendingCount = state.projects.filter((p) => p.review_status === "pending").length;
     contentSlot.append(buildProjectTable(), buildLogCard());
     ctx.setPendingCount(pendingCount);
+    updateQueueLabel(pendingCount);
   }
 
   load();
 
   const pendingLabel = Number.isFinite(ctx.pendingCount) ? ` (${ctx.pendingCount})` : "";
+  queueLink = h("a", { class: "btn btn-gold", href: "/admin" }, h("span", { html: icon("arrowLeft", 16) }), ` Antrean Tinjauan${pendingLabel}`);
   return h(
     "div",
     { class: "page page--admin-projects" },
@@ -235,11 +284,7 @@ export function renderAdminProjects(ctx) {
           h("h1", { class: "hero-title" }, "Semua Proyek & Log Moderasi"),
           h("p", { class: "hero-subtitle" }, "Telusuri seluruh proyek berdasarkan status publikasi dan pantau riwayat keputusan moderasi."),
         ),
-        h(
-          "div",
-          { class: "hero-actions" },
-          h("a", { class: "btn btn-gold", href: "/admin" }, h("span", { html: icon("arrowLeft", 16) }), ` Antrean Tinjauan${pendingLabel}`),
-        ),
+        h("div", { class: "hero-actions" }, queueLink),
         motif(),
       ),
     ),

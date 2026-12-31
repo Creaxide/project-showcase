@@ -12,10 +12,8 @@ import { isHttpUrl, safeHref } from "../lib/media";
 import {
   CATEGORY_LABELS,
   PROJECT_STATUS_LABELS,
-  REVIEW_STATUS_LABELS,
   excerpt,
   formatDate,
-  initials,
   parseDescription,
   teamCount,
 } from "../lib/format";
@@ -145,7 +143,7 @@ export function renderProject(ctx) {
     const admin = isAdmin(ctx.session);
     const owner = Boolean(ctx.session?.user?.id && ctx.session.user.id === project.author_id && !admin);
     const privileged = admin || owner;
-    const from = ctx.route.query.get("from") || (ctx.route.query.get("from") === "all" ? "all" : "");
+    const from = ctx.route.query.get("from") || "";
     const reviewStatus = project.review_status || "approved";
     const totalTeam = teamCount(project);
     const authorName = project.author?.display_name || "Mahasiswa";
@@ -164,7 +162,7 @@ export function renderProject(ctx) {
         crumbRoot = "Semua Proyek & Log";
       } else {
         backHref = "/admin";
-        backLabel = reviewStatus === "approved" ? "Kembali ke Antrean" : "Kembali ke Antrean";
+        backLabel = "Kembali ke Antrean";
         crumbRoot = "Antrean Admin";
       }
     } else if (owner && reviewStatus !== "approved") {
