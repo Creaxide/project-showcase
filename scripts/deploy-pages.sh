@@ -19,7 +19,9 @@ touch "$PAGES_DIR/.nojekyll"
 cd "$PAGES_DIR"
 git init -q -b gh-pages
 git add -A
-git -c user.name="github-pages[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+PAGES_AUTHOR_NAME="${PAGES_AUTHOR_NAME:-Creaxide}"
+PAGES_AUTHOR_EMAIL="${PAGES_AUTHOR_EMAIL:-Creaxide@users.noreply.github.com}"
+git -c user.name="$PAGES_AUTHOR_NAME" -c user.email="$PAGES_AUTHOR_EMAIL" \
   commit -q -m "Deploy Project Showcase CSSE to GitHub Pages"
 git push --force "$REPO_URL" gh-pages
 
