@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#064E3B"/>
+<text x="64" y="86" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="start">Status Fasilitas Kampus</text>
+<text x="64" y="110" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#A7F3D0" text-anchor="start">Data aksesibilitas terverifikasi pengelola gedung</text>
+<rect x="64" y="146" width="326" height="118" rx="16" fill="#0B5A4C" stroke="#2DD4BF" stroke-width="1" opacity="0.75"/>
+<circle cx="98" cy="182" r="10" fill="#10B981"/>
+<text x="120" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" text-anchor="start">Lift A · Gedung A</text>
+<text x="88" y="222" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#A7F3D0" text-anchor="start">Aktif · kapasitas 8 orang</text>
+<text x="88" y="244" font-family="Courier New, Courier, monospace" font-size="9" font-weight="700" fill="#6EE7B7" text-anchor="start" letter-spacing="1">DIPERBARUI HARI INI</text>
+<rect x="406" y="146" width="326" height="118" rx="16" fill="#0B5A4C" stroke="#2DD4BF" stroke-width="1" opacity="0.75"/>
+<circle cx="440" cy="182" r="10" fill="#38BDF8"/>
+<text x="462" y="187" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" text-anchor="start">Ramp Timur</text>
+<text x="430" y="222" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#A7F3D0" text-anchor="start">Landai 6° · lebar 140 cm</text>
+<text x="430" y="244" font-family="Courier New, Courier, monospace" font-size="9" font-weight="700" fill="#6EE7B7" text-anchor="start" letter-spacing="1">DIPERBARUI HARI INI</text>
+<rect x="64" y="284" width="326" height="118" rx="16" fill="#0B5A4C" stroke="#2DD4BF" stroke-width="1" opacity="0.75"/>
+<circle cx="98" cy="320" r="10" fill="#10B981"/>
+<text x="120" y="325" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" text-anchor="start">Toilet Aksesibel Lt. 1</text>
+<text x="88" y="360" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#A7F3D0" text-anchor="start">Aktif · dekat lobi</text>
+<text x="88" y="382" font-family="Courier New, Courier, monospace" font-size="9" font-weight="700" fill="#6EE7B7" text-anchor="start" letter-spacing="1">DIPERBARUI HARI INI</text>
+<rect x="406" y="284" width="326" height="118" rx="16" fill="#0B5A4C" stroke="#2DD4BF" stroke-width="1" opacity="0.75"/>
+<circle cx="440" cy="320" r="10" fill="#F59E0B"/>
+<text x="462" y="325" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" text-anchor="start">Lift B · Lab CSSE</text>
+<text x="430" y="360" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#A7F3D0" text-anchor="start">Perawatan · s/d 14.00</text>
+<text x="430" y="382" font-family="Courier New, Courier, monospace" font-size="9" font-weight="700" fill="#6EE7B7" text-anchor="start" letter-spacing="1">DIPERBARUI HARI INI</text>
+</svg>

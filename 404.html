@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta
+      name="description"
+      content="Project Showcase CSSE — katalog karya mahasiswa Computer Science & Software Engineering BINUS University. Jelajahi proyek game, website, dan aplikasi yang telah ditinjau."
+    />
+    <title>Project Showcase CSSE — Jelajahi Karya Mahasiswa</title>
+    <link rel="icon" type="image/svg+xml" href="/project-showcase/favicon.svg" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("ps-theme");
+          const dark = saved === "dark";
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (_) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/project-showcase/assets/index-D-cHzTo2.js"></script>
+    <link rel="stylesheet" crossorigin href="/project-showcase/assets/index-WSUSV-O6.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+    <div id="app">
+      <div id="site-header" class="site-header-root"></div>
+      <main id="main" tabindex="-1">
+        <div class="boot-screen">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Memuat Project Showcase CSSE…</span>
+        </div>
+      </main>
+    </div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+    <div id="modal-root"></div>
+    <noscript>
+      <div style="padding: 32px; font-family: sans-serif; text-align: center">
+        Project Showcase CSSE memerlukan JavaScript untuk menampilkan katalog dan formulir pengajuan.
+      </div>
+    </noscript>
+  </body>
+</html>

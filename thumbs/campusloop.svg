@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#082B52"/><stop offset="0.55" stop-color="#0F4C81"/><stop offset="1" stop-color="#1C94C7"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#bg)"/>
+<circle cx="720" cy="80" r="180" fill="#38BDF8" opacity="0.12"/>
+<circle cx="90" cy="450" r="170" fill="#0B2545" opacity="0.35"/>
+<rect x="92" y="76" width="632" height="470" rx="16" fill="#0A1F3B" stroke="none" stroke-width="1" opacity="0.25"/>
+<rect x="82" y="62" width="650" height="470" rx="16" fill="#F8FAFC" stroke="none" stroke-width="1"/>
+<rect x="82" y="62" width="650" height="46" rx="16" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<rect x="82" y="90" width="650" height="18" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<line x1="82" y1="108" x2="732" y2="108" stroke="#E2E8F0"/>
+<circle cx="112" cy="85" r="6" fill="#EF4444"/>
+<circle cx="134" cy="85" r="6" fill="#F59E0B"/>
+<circle cx="156" cy="85" r="6" fill="#10B981"/>
+<rect x="190" y="72" width="330" height="26" rx="13" fill="#F1F5F9" stroke="none" stroke-width="1"/>
+<text x="355" y="89" font-family="Courier New, Courier, monospace" font-size="11" font-weight="700" fill="#64748B" text-anchor="middle">campusloop.binus.ac.id</text>
+<rect x="560" y="68" width="142" height="34" rx="17" fill="#E0F2FE" stroke="none" stroke-width="1"/>
+<text x="631" y="89" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="800" fill="#0F4C81" text-anchor="middle" letter-spacing="1">SMART BOOKING</text>
+<text x="116" y="158" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="800" fill="#0F172A" text-anchor="start">Ruang Belajar · Lantai 4</text>
+<rect x="584" y="136" width="110" height="30" rx="15" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+<circle cx="603" cy="151" r="4" fill="#10B981"/>
+<text x="616" y="155" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">LIVE</text>
+<rect x="116" y="184" width="170" height="86" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+<text x="132" y="218" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#065F46" text-anchor="start">R.402</text>
+<text x="132" y="242" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#047857" text-anchor="start">Tersedia · 6 kursi</text>
+<rect x="302" y="184" width="170" height="86" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+<text x="318" y="218" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#0F4C81" text-anchor="start">R.405</text>
+<text x="318" y="242" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#0369A1" text-anchor="start">Tersedia · 4 kursi</text>
+<rect x="116" y="286" width="170" height="86" rx="12" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+<text x="132" y="320" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#991B1B" text-anchor="start">R.403</text>
+<text x="132" y="344" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#B91C1C" text-anchor="start">Penuh · s/d 14:00</text>
+<rect x="302" y="286" width="170" height="86" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+<text x="318" y="320" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="800" fill="#334155" text-anchor="start">R.408</text>
+<text x="318" y="344" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#475569" text-anchor="start">Tersedia · Diskusi</text>
+<rect x="492" y="176" width="204" height="204" rx="14" fill="#0D1829" stroke="none" stroke-width="1"/>
+<text x="512" y="204" font-family="Courier New, Courier, monospace" font-size="9" font-weight="700" fill="#7DD3FC" text-anchor="start" letter-spacing="1.5">OKUPANSI</text>
+<text x="510" y="244" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" fill="#FFFFFF" text-anchor="start">78%</text>
+<text x="512" y="264" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#34D399" text-anchor="start">Ready · Gedung A</text>
+<rect x="512" y="328" width="16" height="36" rx="3" fill="#38BDF8" stroke="none" stroke-width="1"/>
+<rect x="536" y="314" width="16" height="50" rx="3" fill="#10B981" stroke="none" stroke-width="1"/>
+<rect x="560" y="336" width="16" height="28" rx="3" fill="#0EA5E9" stroke="none" stroke-width="1"/>
+<rect x="584" y="302" width="16" height="62" rx="3" fill="#F59E0B" stroke="none" stroke-width="1"/>
+<rect x="608" y="320" width="16" height="44" rx="3" fill="#10B981" stroke="none" stroke-width="1"/>
+<rect x="632" y="296" width="16" height="68" rx="3" fill="#38BDF8" stroke="none" stroke-width="1"/>
+<rect x="656" y="310" width="16" height="54" rx="3" fill="#10B981" stroke="none" stroke-width="1"/>
+</svg>

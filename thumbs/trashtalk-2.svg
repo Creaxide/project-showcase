@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img">
+<rect width="800" height="500" fill="#F0FDFA"/>
+<rect x="56" y="46" width="688" height="408" rx="20" fill="#FFFFFF" stroke="#CCFBF1" stroke-width="1"/>
+<text x="88" y="96" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" fill="#134E4A" text-anchor="start">Peta Tempat Sampah · Kampus</text>
+<text x="88" y="120" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#0F766E" text-anchor="start">Temukan tong sampah terdekat sesuai jenis limbah</text>
+<rect x="88" y="150" width="200" height="104" rx="14" fill="#0F766E" stroke="none" stroke-width="1" opacity="0.14"/>
+<text x="106" y="182" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#134E4A" text-anchor="start">Gedung A</text>
+<circle cx="120" cy="212" r="7" fill="#0F766E" opacity="0.85"/>
+<circle cx="148" cy="212" r="7" fill="#0F766E" opacity="0.85"/>
+<circle cx="176" cy="212" r="7" fill="#0F766E" opacity="0.85"/>
+<text x="106" y="236" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">TERSEDIA</text>
+<rect x="304" y="150" width="190" height="104" rx="14" fill="#10B981" stroke="none" stroke-width="1" opacity="0.14"/>
+<text x="322" y="182" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#134E4A" text-anchor="start">Kantin</text>
+<circle cx="336" cy="212" r="7" fill="#10B981" opacity="0.85"/>
+<circle cx="364" cy="212" r="7" fill="#10B981" opacity="0.85"/>
+<circle cx="392" cy="212" r="7" fill="#10B981" opacity="0.85"/>
+<text x="322" y="236" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">TERSEDIA</text>
+<rect x="510" y="150" width="202" height="104" rx="14" fill="#0EA5E9" stroke="none" stroke-width="1" opacity="0.14"/>
+<text x="528" y="182" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#134E4A" text-anchor="start">Lab CSSE</text>
+<circle cx="542" cy="212" r="7" fill="#0EA5E9" opacity="0.85"/>
+<circle cx="570" cy="212" r="7" fill="#0EA5E9" opacity="0.85"/>
+<circle cx="598" cy="212" r="7" fill="#0EA5E9" opacity="0.85"/>
+<text x="528" y="236" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">TERSEDIA</text>
+<rect x="88" y="270" width="300" height="134" rx="14" fill="#34D399" stroke="none" stroke-width="1" opacity="0.14"/>
+<text x="106" y="302" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#134E4A" text-anchor="start">Taman Kampus</text>
+<circle cx="120" cy="332" r="7" fill="#34D399" opacity="0.85"/>
+<circle cx="148" cy="332" r="7" fill="#34D399" opacity="0.85"/>
+<circle cx="176" cy="332" r="7" fill="#34D399" opacity="0.85"/>
+<text x="106" y="386" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">TERSEDIA</text>
+<rect x="404" y="270" width="308" height="134" rx="14" fill="#F59E0B" stroke="none" stroke-width="1" opacity="0.14"/>
+<text x="422" y="302" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#134E4A" text-anchor="start">Auditorium</text>
+<circle cx="436" cy="332" r="7" fill="#F59E0B" opacity="0.85"/>
+<circle cx="464" cy="332" r="7" fill="#F59E0B" opacity="0.85"/>
+<circle cx="492" cy="332" r="7" fill="#F59E0B" opacity="0.85"/>
+<text x="422" y="386" font-family="Courier New, Courier, monospace" font-size="9" font-weight="800" fill="#047857" text-anchor="start" letter-spacing="1">TERSEDIA</text>
+<circle cx="546" cy="196" r="15" fill="#EF4444"/><circle cx="546" cy="196" r="30" fill="#EF4444" opacity="0.2"/>
+</svg>
