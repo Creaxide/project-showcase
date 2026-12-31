@@ -71,8 +71,14 @@ export function initials(name, max = 2) {
     .toUpperCase();
 }
 
+/** Number of teammates listed on a project, excluding the uploader/lead. */
+export function otherMemberCount(project) {
+  return Array.isArray(project?.team_members) ? project.team_members.length : 0;
+}
+
+/** Total people on the project, including the uploader/lead. */
 export function teamCount(project) {
-  return 1 + (Array.isArray(project?.team_members) ? project.team_members.length : 0);
+  return 1 + otherMemberCount(project);
 }
 
 export function pad2(value) {

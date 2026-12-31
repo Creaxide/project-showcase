@@ -1333,6 +1333,9 @@ a.project-card:hover {
   gap: 8px;
   min-width: 0;
 }
+.project-card__footer .author-line {
+  flex: 1 1 auto;
+}
 .author-line__name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1340,6 +1343,27 @@ a.project-card:hover {
   color: var(--ink);
   font-size: 11.5px;
   font-weight: 700;
+}
+.author-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 27px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--blue-border);
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--royal);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+html.dark .author-more {
+  color: var(--sky-300);
 }
 .project-card__submeta {
   display: flex;
@@ -3585,6 +3609,20 @@ html.dark .submission-row__title:hover {
   font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.5;
+}
+.submission-row__author {
+  margin-top: 6px;
+}
+.submission-row__author .author-line {
+  gap: 6px;
+}
+.submission-row__author .avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 8px;
+}
+.submission-row__author .author-line__name {
+  font-size: 11px;
 }
 .submission-row__status {
   flex: none;

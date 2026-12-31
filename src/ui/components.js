@@ -8,8 +8,8 @@ import {
   excerpt,
   formatDate,
   initials,
+  otherMemberCount,
   pad2,
-  teamCount,
 } from "../lib/format";
 import { projectThumbnail } from "../lib/store";
 
@@ -102,8 +102,29 @@ export function thumbnail(project, { class: extra = "", alt = "" } = {}) {
   return wrap;
 }
 
+/**
+ * Uploader identity used on cards, dashboard rows, and the live preview.
+ * The "+N" badge counts only the other teammates, never the uploader/lead.
+ */
+export function uploaderLine(name, others = 0, { avatarUrl = null, size = "sm" } = {}) {
+  const label = String(name || "Mahasiswa");
+  const count = Math.max(0, Number(others) || 0);
+  return h(
+    "div",
+    { class: "author-line" },
+    avatar(label, size, avatarUrl),
+    h("span", { class: "author-line__name" }, label),
+    count > 0
+      ? h(
+          "span",
+          { class: "author-more", title: `+${count} anggota lain di luar pengunggah`, "aria-label": `${count} anggota lain di luar pengunggah` },
+          `+${count}`,
+        )
+      : null,
+  );
+}
+
 export function projectCard(project) {
-  const total = teamCount(project);
   const authorName = project.author?.display_name || "Mahasiswa";
   return h(
     "a",
@@ -123,14 +144,8 @@ export function projectCard(project) {
       h(
         "div",
         { class: "project-card__footer" },
-        h("div", { class: "author-line" }, avatar(authorName, "sm"), h("span", { class: "author-line__name" }, authorName)),
-        h(
-          "div",
-          { class: "project-card__submeta" },
-          h("span", null, formatDate(project.created_at)),
-          h("span", { class: "dot-sep", "aria-hidden": "true" }),
-          h("span", null, `Tim ${total}`),
-        ),
+        uploaderLine(authorName, otherMemberCount(project), { avatarUrl: project.author?.avatar_url || null }),
+        h("div", { class: "project-card__submeta" }, h("span", null, formatDate(project.created_at))),
       ),
     ),
   );

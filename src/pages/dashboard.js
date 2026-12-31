@@ -1,8 +1,8 @@
 import { h, clear } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { isAdmin, isProfileComplete, store, humanizeError } from "../lib/store";
-import { CATEGORY_LABELS, formatDate, teamCount } from "../lib/format";
-import { loadingState, motif, sectionTitle, statCard, emptyState, reviewBadge, thumbnail } from "../ui/components";
+import { CATEGORY_LABELS, formatDate, otherMemberCount } from "../lib/format";
+import { loadingState, motif, statCard, emptyState, reviewBadge, thumbnail, uploaderLine } from "../ui/components";
 import { toast } from "../ui/toast";
 import { confirmDialog } from "../ui/modal";
 
@@ -105,9 +105,9 @@ export function renderDashboard(ctx) {
       projects.map((project) => {
         const metaParts = [
           CATEGORY_LABELS[project.category] || project.category,
-          `Tim ${teamCount(project)}`,
           `Diperbarui ${formatDate(project.updated_at)}`,
         ];
+        const uploaderName = project.author?.display_name || session.profile?.display_name || "Mahasiswa";
         const titleLink = h("a", { class: "submission-row__title", href: `/projects/${project.id}` }, project.title);
         const rowMain = h(
           "div",
@@ -118,6 +118,11 @@ export function renderDashboard(ctx) {
             { class: "submission-row__info" },
             titleLink,
             h("p", { class: "submission-row__meta" }, metaParts.join("  ·  ")),
+            h(
+              "div",
+              { class: "submission-row__author" },
+              uploaderLine(uploaderName, otherMemberCount(project), { avatarUrl: project.author?.avatar_url || null }),
+            ),
           ),
           h("div", { class: "submission-row__status" }, reviewBadge(project.review_status)),
           h(

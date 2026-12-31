@@ -10,7 +10,6 @@ import {
   youtubeEmbedUrl,
 } from "../lib/media";
 import {
-  avatar,
   badge,
   categoryTag,
   emptyState,
@@ -20,10 +19,11 @@ import {
   projectStatusBadge,
   setButtonLoading,
   showError,
+  uploaderLine,
 } from "../ui/components";
 import { toast } from "../ui/toast";
 import { promptDialog } from "../ui/modal";
-import { CATEGORY_LABELS, PROJECT_STATUS_LABELS, excerpt, formatDate, pad2, teamCount } from "../lib/format";
+import { CATEGORY_LABELS, PROJECT_STATUS_LABELS, excerpt, formatDate } from "../lib/format";
 
 function normalizeUrl(value) {
   const trimmed = String(value || "").trim();
@@ -915,13 +915,11 @@ function buildForm(ctx, { mode, project }) {
         h(
           "div",
           { class: "project-card__footer" },
-          h("div", { class: "author-line" }, avatar(profileName, "sm"), h("span", { class: "author-line__name" }, profileName)),
+          uploaderLine(profileName, state.team_members.length, { avatarUrl: ctx.session.profile?.avatar_url || null }),
           h(
             "div",
             { class: "project-card__submeta" },
             h("span", null, formatDate(isEdit && project?.created_at ? project.created_at : new Date().toISOString())),
-            h("span", { class: "dot-sep", "aria-hidden": "true" }),
-            h("span", null, `Tim ${1 + state.team_members.length}`),
           ),
         ),
       ),

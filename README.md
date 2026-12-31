@@ -4,7 +4,7 @@ Katalog karya mahasiswa **Computer Science & Software Engineering, BINUS Univers
 
 Tampilan mengikuti desain **Project Showcase CSSE — Modern** (`Project Showcase CSSE — Modern.figcraft`), dengan mode terang/gelap dan layout responsif.
 
-**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 60 assertion.
+**Production:** https://creaxide.github.io/project-showcase/ (GitHub Pages, deploy dari branch `gh-pages` lewat `npm run deploy:pages`). E2E live terhadap URL produksi lulus 62 assertion.
 
 ## Fitur
 
@@ -117,7 +117,7 @@ Objek disimpan di `<auth.uid()>/thumbnails/...`, `<auth.uid()>/screenshots/...`,
 
 ## End-to-end test
 
-Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube click-to-play facade + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 60 assertion; mode demo lulus 59 assertion (unggahan video dinonaktifkan di demo).
+Test Playwright di `tests/e2e.mjs` menjalankan alur penuh sesuai acceptance PRD §15: student submit → pending tidak terlihat publik → admin tolak tanpa alasan (diblokir) → tolak dengan alasan → mahasiswa lihat alasan & ajukan ulang → admin setujui → cek 4 transisi `moderation_logs` → edit proyek approved langsung tayang → filter kategori/status/teknologi, sort A–Z, paginasi, pencarian → detail YouTube click-to-play facade + fallback Drive → proyek kedua dengan thumbnail Drive + upload MP4 (live) / Drive video (demo) + prioritas video → admin hapus proyek siapa pun → mahasiswa hapus proyek sendiri. Proyek uji selalu dibersihkan di akhir. Mode live lulus 62 assertion; mode demo lulus 61 assertion (unggahan video dinonaktifkan di demo).
 
 ```bash
 # 1. Produksi GitHub Pages (live Supabase)

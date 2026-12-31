@@ -74,7 +74,7 @@ Modern BINUS CSSE identity: navy/royal-blue institutional surfaces, cerulean and
 - **Hero:** soft radial glow left (gold) and large sky-blue orb right, over gradient paper canvas.
 - **Role banners:** student (blue accent, greeting + submission counts), admin (gold accent, active moderator notice + pending count).
 - **Discovery bar:** white elevated card; search + status + tech + sort + gold `Cari Proyek`; category pills row with result count. Mobile collapses to search+button then selects then horizontally scrollable pills.
-- **Project card:** 16:10 thumbnail, category + status badges, 20 px title, excerpt, tech chips, author/date/team footer. No view counts (PRD non-goal).
+- **Project card:** 16:10 thumbnail, category + status badges, 20 px title, excerpt, tech chips, date. Footer shows only the uploader plus a blue `+N` badge for additional teammates (e.g. `Nadia Putri +2`); all member names are listed on the detail page. No view counts (PRD non-goal).
 - **Status badges:** dot + uppercase label; green Completed/Approved/Terverifikasi, amber In Progress/Pending/Menunggu, red Rejected/Perlu Revisi, navy Ditinjau.
 - **Stepper:** 3 steps with check/active/number circles; mobile hides labels and keeps connector lines.
 - **Sender preview card:** navy header strip, overlapping avatar, verification badge, live-updating name/NIM/angkatan/GitHub link.

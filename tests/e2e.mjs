@@ -235,6 +235,10 @@ try {
   await rowFor(TITLE).waitFor();
   check((await rowFor(TITLE).innerText()).includes("REJECTED"), "student dashboard shows REJECTED status");
   check((await rowFor(TITLE).locator(".rejection-panel__text").innerText()).includes("uji E2E"), "student sees admin's rejection reason");
+  check(
+    (await rowFor(TITLE).locator(".author-more").innerText()) === "+1" && !(await rowFor(TITLE).locator(".submission-row__meta").innerText()).includes("Tim "),
+    "dashboard row shows uploader +1 teammate instead of a team total",
+  );
 
   await rowFor(TITLE).locator('a[href$="/edit"]').click();
   await page.waitForURL((url) => url.pathname === pathOf(`/projects/${projectId}/edit`));
@@ -360,6 +364,10 @@ try {
   check((await newCard.locator(".cat-tag").innerText()) === "OTHER", "public card shows category tag");
   check((await newCard.innerText()).includes("COMPLETED"), "public card shows project status badge");
   check((await newCard.innerText()).includes("Nadia Putri"), "public card shows author name");
+  check(
+    (await newCard.locator(".author-more").innerText()) === "+1" && !(await newCard.locator(".project-card__footer").innerText()).includes("Tim "),
+    "public card shows uploader +1 teammate instead of a team total",
+  );
   check((await newCard.innerText()).includes("Playwright"), "public card shows tech tags");
 
   await newCard.click();
